@@ -264,17 +264,18 @@ $('goBtn').onclick=function(){
 
 /* ---------- start ---------- */
 var retryN=0;
-function start(name,isRetry){
+function start(name,isRetry,auto){
  me=name;friends=load('sc_friends',[]);pendIn=load('sc_in',[]);pendOut=load('sc_out',[]);profs=load('sc_profs',{});
  myp=load('sc_me_'+me,{nm:me,av:'',v:0});mySt=localStorage.getItem('sc_st_'+me)||'on';quality=localStorage.getItem('sc_q')||'auto';
  if(!myp.tp){var ra=new Uint8Array(24);crypto.getRandomValues(ra);myp.tp='mk'+Array.from(ra).map(function(x){return (x%36).toString(36)}).join('');myp.v=Date.now();localStorage.setItem('sc_me_'+me,JSON.stringify(myp))}
  try{if(window.NB&&NB.startNotif)NB.startNotif(myp.tp)}catch(e){}
- if(!isRetry)$('err').textContent='جاري الاتصال...';
+ if(auto){show('home');render();$('homeMsg').textContent='جاري الاتصال…'}else if(!isRetry)$('err').textContent='جاري الاتصال...';
  peer=new Peer(PFX+me,{config:{iceServers:ICE}});
- peer.on('open',function(){retryN=0;localStorage.setItem('sc_user',me);localStorage.setItem('sc_ok','1');$('err').textContent='';show('home');render();pingAll();});
+ peer.on('open',function(){retryN=0;localStorage.setItem('sc_user',me);localStorage.setItem('sc_ok','1');$('err').textContent='';if(auto)$('homeMsg').textContent='';show('home');render();pingAll();});
  peer.on('error',function(e){
   if(e.type==='unavailable-id'){var dp=peer;peer=null;try{dp.destroy()}catch(x){}retryN++;
-   if(retryN<=6){$('err').textContent='جاري استرجاع حسابك... ('+retryN+')';setTimeout(function(){start(name,true)},5000)}
+   if(auto){$('homeMsg').textContent='جاري استرجاع الاتصال…';setTimeout(function(){start(name,true,true)},3000)}
+   else if(retryN<=6){$('err').textContent='جاري استرجاع حسابك... ('+retryN+')';setTimeout(function(){start(name,true,false)},5000)}
    else{retryN=0;$('err').textContent='اسم المستخدم ده مستخدم دلوقتي (يمكن مفتوح على جهاز تاني). جرب بعد دقيقة أو اقفل التطبيق التاني.';show('auth')}}
   else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){msg('مفيش نت')}
  });
@@ -629,6 +630,6 @@ window.addEventListener('load',function(){
  renderNav();
  $('chBack').innerHTML=ic('back');$('chVoice').innerHTML=ic('phone',20);$('chCall').innerHTML=ic('cam',20);$('endBtn').innerHTML=ic('end');$('fBtn').innerHTML=ic('flip');$('fxBtn').innerHTML=ic('wand');$('rqBack').innerHTML=ic('back');$('mBtn').innerHTML=ic('mic');$('vBtn').innerHTML=ic('cam');
  var u=localStorage.getItem('sc_user');
- if(u){$('uname').value=u;setMode('log');if(localStorage.getItem('sc_ok')==='1')start(u)}else setMode('sign');
+ if(u){$('uname').value=u;setMode('log');if(localStorage.getItem('sc_ok')==='1')start(u,false,true)}else setMode('sign');
 });
 </script></body></html>
