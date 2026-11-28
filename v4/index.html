@@ -1099,4 +1099,84 @@ window.addEventListener('cloud-synced',function(){refreshSuggest()});
  document.addEventListener('visibilitychange',function(){if(!document.hidden&&NB.batteryOk()){var x=document.getElementById('bnBar');if(x)x.remove();localStorage.setItem('bn_done','1')}})}catch(e){}}
  var ae=window.afterEnter;window.afterEnter=function(){try{ae&&ae()}catch(e){}setTimeout(bn,2500)}})();
 </script>
+<script>/* profile page, block, groups */
+IC.users='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.2c2 .6 3.5 2.4 3.5 5.8"/>';
+IC.ban='<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>';
+IC.back='<path d="M9 6l6 6-6 6"/>';
+(function(){
+var SB=window.SB;
+function ovl(id){var d=document.getElementById(id);if(!d){d=document.createElement('div');d.id=id;d.style.cssText='position:fixed;inset:0;background:#0f1420;z-index:40;display:none;flex-direction:column;color:#fff;direction:rtl;overflow:auto';document.body.appendChild(d)}return d}
+function hhmm(ts){var d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function head(title,onBack,extra){return '<div style="display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #223"><button class="sec" data-bk style="padding:8px 12px">'+ic('back',18)+'</button><b style="flex:1;font-size:17px">'+title+'</b>'+(extra||'')+'</div>'}
+/* ---------- profile ---------- */
+var P=ovl('profOv');
+window.openProfile=function(n){
+ var p=profOf(n)||{};P.style.display='flex';
+ P.innerHTML=head('الملف الشخصي')+'<div style="padding:20px;text-align:center"><div style="display:flex;justify-content:center">'+avatar(n,110,true)+'</div><h2 style="margin:12px 0 2px">'+esc(dispName(n))+'</h2><div class="un" style="direction:ltr">@'+esc(n)+'</div>'+(p.city?'<div class="sub" style="margin-top:6px">'+esc(p.city)+'</div>':'')+'<div class="sub" style="margin:12px 0;white-space:pre-wrap">'+(p.bio?esc(p.bio):'مفيش نبذة')+'</div>'
+ +'<div style="display:flex;flex-direction:column;gap:10px;margin-top:16px"><button id="pMsg">رسالة</button><button class="sec" id="pGrp">'+ic('users',18)+' إضافة لمجموعة</button><button id="pBlk" style="background:#a33">'+ic('ban',18)+' حظر</button></div><div id="pNote" class="sub" style="margin-top:10px;min-height:18px"></div></div>';
+ P.querySelector('[data-bk]').onclick=function(){P.style.display='none'};
+ $('pMsg').onclick=function(){P.style.display='none';openChat(n)};
+ $('pGrp').onclick=function(){pickGroup(n)};
+ $('pBlk').onclick=function(){if(!confirm('تحظر '+dispName(n)+'؟ مش هيقدر يبعتلك أو يتصل بيك أو يشوف قصصك.'))return;blockUser(n)}};
+function blockUser(n){var id=cloudIdOf(n),me0=cloudUid();if(!id)return;
+ SB.from('blocks').insert({blocker:me0,blocked:id}).then(function(r){
+  if(r.error&&r.error.code!=='23505'){$('pNote').textContent='حصل خطأ، جرب تاني';return}
+  SB.from('friendships').delete().or('and(a.eq.'+me0+',b.eq.'+id+'),and(a.eq.'+id+',b.eq.'+me0+')').then(function(){
+   P.style.display='none';try{go('home')}catch(e){}if(window.cloudSync)cloudSync();msg('اتحظر '+dispName(n))})})}
+/* open profile from chat header and friend avatars */
+document.addEventListener('click',function(e){var t=e.target;
+ var h=t.closest&&t.closest('#chAv,#chName');if(h&&typeof chatWith!=='undefined'&&chatWith){e.stopPropagation();e.preventDefault();openProfile(chatWith);return}
+ var av=t.closest&&t.closest('#friends .card[data-chat] .av');if(av){var c=av.closest('.card');e.stopPropagation();e.preventDefault();openProfile(c.getAttribute('data-chat'))}},true);
+/* ---------- blocked list in settings ---------- */
+var sb2=document.createElement('div');sb2.id='blkBox';sb2.innerHTML='<h2>المحظورين</h2><div id="blkList" class="sub">...</div>';
+var st=document.querySelector('#settings .body');if(st)st.appendChild(sb2);
+function loadBlocks(){SB.rpc('my_blocks').then(function(r){var L=r.data||[];$('blkList').innerHTML=L.length?L.map(function(p){return '<div class="card"><div class="info"><div class="nm">'+esc(p.display_name||p.username)+'</div><div class="un">@'+esc(p.username)+'</div></div><button class="sec" data-unb="'+p.id+'">إلغاء الحظر</button></div>'}).join(''):'مفيش حد محظور';
+ document.querySelectorAll('[data-unb]').forEach(function(b){b.onclick=function(){SB.from('blocks').delete().eq('blocker',cloudUid()).eq('blocked',b.getAttribute('data-unb')).then(loadBlocks)}})})}
+var oshow=show;show=function(id){oshow(id);if(id==='settings')loadBlocks();if(id==='home')loadGroups();if(id!=='home'&&id!=='chat')closeOv()};
+function closeOv(){P.style.display='none'}
+/* calls from non-friends are rejected (blocked users) */
+var oc=onCall;onCall=function(c){var f=String((c.metadata&&c.metadata.from)||c.peer).replace(PFX,'');if(friends.indexOf(f)<0){try{c.close()}catch(e){}return}oc(c)};
+/* ---------- groups ---------- */
+var groups=[],gSec=document.createElement('div');gSec.id='grpSec';
+var hb=document.querySelector('#home .body'),fr=$('friends');if(hb&&fr){var h2=fr.previousElementSibling;hb.insertBefore(gSec,h2)}
+function loadGroups(){if(!cloudUid())return;SB.from('groups').select('*').order('created_at',{ascending:false}).then(function(r){groups=r.data||[];drawGroups()})}
+function drawGroups(){gSec.innerHTML='<div style="display:flex;align-items:center"><h2 style="flex:1">المجموعات</h2><button class="sec" id="gNew" style="padding:8px 12px">'+ic('users',18)+' جديدة</button></div>'+(groups.length?groups.map(function(g){return '<div class="card" data-g="'+g.id+'"><div class="av" style="width:48px;height:48px"><div class="im" style="background:#2a3760;display:flex;align-items:center;justify-content:center">'+ic('users',24)+'</div></div><div class="info"><div class="nm">'+esc(g.name)+'</div></div></div>'}).join(''):'<div class="sub" style="padding:6px 2px">مفيش مجموعات لسه</div>');
+ $('gNew').onclick=newGroup;gSec.querySelectorAll('[data-g]').forEach(function(c){c.onclick=function(){openGroup(c.getAttribute('data-g'))}})}
+setInterval(function(){var h=document.getElementById('home');if(h&&h.classList.contains('on')&&!document.hidden)loadGroups()},12000);
+var G=ovl('grpOv');
+function newGroup(){G.style.display='flex';
+ G.innerHTML=head('مجموعة جديدة')+'<div style="padding:14px"><input id="gName" maxlength="40" placeholder="اسم المجموعة" style="width:100%;box-sizing:border-box"><h2>اختار الأعضاء</h2><div id="gPick">'+(friends.length?friends.map(function(n){return '<label class="card" style="cursor:pointer"><input type="checkbox" value="'+esc(n)+'" style="width:22px;height:22px;flex:none">'+avatar(n,40,false)+'<div class="info"><div class="nm">'+esc(dispName(n))+'</div></div></label>'}).join(''):'<div class="sub">ضيف أصحاب الأول</div>')+'</div><button id="gMk" style="width:100%;margin-top:12px">إنشاء</button><div id="gErr" class="sub"></div></div>';
+ G.querySelector('[data-bk]').onclick=function(){G.style.display='none'};
+ $('gMk').onclick=function(){var nm=$('gName').value.trim();if(!nm){$('gErr').textContent='اكتب اسم المجموعة';return}
+  var sel=[].slice.call(G.querySelectorAll('#gPick input:checked')).map(function(i){return cloudIdOf(i.value)}).filter(Boolean);var me0=cloudUid();
+  SB.from('groups').insert({name:nm,owner:me0}).select().single().then(function(r){if(r.error||!r.data){$('gErr').textContent='حصل خطأ';return}
+   var rows=[{grp:r.data.id,member:me0}].concat(sel.map(function(m){return {grp:r.data.id,member:m}}));
+   SB.from('group_members').insert(rows).then(function(r2){if(r2.error){$('gErr').textContent='حصل خطأ في إضافة الأعضاء';return}groups.unshift(r.data);drawGroups();openGroup(r.data.id)})})}}
+var gCur=null,gTimer=null,gPeople={},gSeen={};
+function openGroup(id){var g=groups.filter(function(x){return x.id===id})[0];if(!g)return;gCur=id;gSeen={};G.style.display='flex';
+ G.innerHTML=head(esc(g.name),0,'<button class="sec" id="gInfo" style="padding:8px 12px">'+ic('users',18)+'</button>')+'<div id="gMsgs" style="flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:6px"></div><div style="display:flex;gap:8px;padding:10px;border-top:1px solid #223"><input id="gIn" placeholder="اكتب رسالة" style="flex:1;direction:rtl"><button id="gSend" style="padding:10px;border-radius:50%;min-width:44px">'+ic('send',20)+'</button></div>';
+ G.querySelector('[data-bk]').onclick=function(){clearInterval(gTimer);gCur=null;G.style.display='none'};
+ $('gInfo').onclick=function(){groupInfo(g)};
+ SB.rpc('group_people',{g:id}).then(function(r){gPeople={};(r.data||[]).forEach(function(p){gPeople[p.id]=p.display_name||p.username});pollG()});
+ $('gSend').onclick=sendG;$('gIn').addEventListener('keydown',function(e){if(e.key==='Enter')sendG()});
+ clearInterval(gTimer);gTimer=setInterval(pollG,3000)}
+function sendG(){var t=$('gIn').value.trim();if(!t||!gCur)return;$('gIn').value='';var m={id:rid(),grp:gCur,sender:cloudUid(),body:t,ts:Date.now()};drawGM([m],true);SB.from('group_messages').insert(m).then(function(r){if(r.error)msg('الرسالة ماتبعتتش')})}
+function drawGM(L,mine){var box=document.getElementById('gMsgs');if(!box)return;var me0=cloudUid();
+ L.forEach(function(m){if(gSeen[m.id])return;gSeen[m.id]=1;var own=m.sender===me0;var d=document.createElement('div');d.className='m '+(own?'me2':'th');d.innerHTML=(own?'':'<div style="font-size:11px;opacity:.7;margin-bottom:2px">'+esc(gPeople[m.sender]||cloudName(m.sender)||'عضو')+'</div>')+'<span>'+esc(m.body)+'</span><div class="mt"><span>'+hhmm(m.ts)+'</span></div>';box.appendChild(d)});box.scrollTop=box.scrollHeight}
+function pollG(){if(!gCur)return;var id=gCur;SB.from('group_messages').select('*').eq('grp',id).order('ts',{ascending:true}).limit(300).then(function(r){if(gCur===id&&r.data)drawGM(r.data)})}
+function groupInfo(g){var D=ovl('grpInfo');D.style.zIndex=45;D.style.display='flex';var me0=cloudUid(),own=g.owner===me0;
+ SB.rpc('group_people',{g:g.id}).then(function(r){var L=r.data||[];var have={};L.forEach(function(p){have[p.id]=1;gPeople[p.id]=p.display_name||p.username});
+  var cand=friends.filter(function(n){return !have[cloudIdOf(n)]});
+  D.innerHTML=head('أعضاء '+esc(g.name))+'<div style="padding:14px">'+L.map(function(p){return '<div class="card"><div class="info"><div class="nm">'+esc(p.display_name||p.username)+(p.id===g.owner?' (المسؤول)':'')+'</div><div class="un">@'+esc(p.username)+'</div></div>'+(own&&p.id!==me0?'<button class="sec" data-rm="'+p.id+'">إزالة</button>':'')+'</div>'}).join('')
+  +(own&&cand.length?'<h2>إضافة عضو</h2>'+cand.map(function(n){return '<div class="card"><div class="info"><div class="nm">'+esc(dispName(n))+'</div></div><button data-ad="'+esc(n)+'">إضافة</button></div>'}).join(''):'')
+  +'<button class="sec" id="gLeave" style="width:100%;margin-top:14px">'+(own?'حذف المجموعة':'خروج من المجموعة')+'</button></div>';
+  D.querySelector('[data-bk]').onclick=function(){D.style.display='none'};
+  D.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){SB.from('group_members').delete().eq('grp',g.id).eq('member',b.getAttribute('data-rm')).then(function(){groupInfo(g)})}});
+  D.querySelectorAll('[data-ad]').forEach(function(b){b.onclick=function(){SB.from('group_members').insert({grp:g.id,member:cloudIdOf(b.getAttribute('data-ad'))}).then(function(){groupInfo(g)})}});
+  $('gLeave').onclick=function(){if(!confirm(own?'تمسح المجموعة؟':'تخرج من المجموعة؟'))return;var q=own?SB.from('groups').delete().eq('id',g.id):SB.from('group_members').delete().eq('grp',g.id).eq('member',me0);q.then(function(){D.style.display='none';clearInterval(gTimer);gCur=null;G.style.display='none';loadGroups()})}})}
+function pickGroup(n){var mine=groups.filter(function(g){return g.owner===cloudUid()});if(!mine.length){$('pNote').textContent='اعمل مجموعة الأول من الصفحة الرئيسية';return}
+ var nm=mine.map(function(g,i){return (i+1)+') '+g.name}).join('\n');var a=prompt('اختار رقم المجموعة:\n'+nm);var g=mine[parseInt(a,10)-1];if(!g)return;
+ SB.from('group_members').insert({grp:g.id,member:cloudIdOf(n)}).then(function(r){$('pNote').textContent=r.error?(r.error.code==='23505'?'موجود في المجموعة':'ماقدرتش أضيفه'):'اتضاف'})}
+})();
+</script>
 </body></html>
