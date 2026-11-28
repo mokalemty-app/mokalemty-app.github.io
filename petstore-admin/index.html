@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>لوحة تحكم حيواناتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#0f766e;--teal-d:#115e59;--amber:#f59e0b;--bg:#f4f2ee;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e1da;--red:#dc2626;--green:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+.hwrap{max-width:1050px;margin:auto;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--teal)}
+.logo svg{width:28px;height:28px}
+.tag{font-size:11.5px;font-weight:800;background:#fef3c7;color:#b45309;padding:3px 10px;border-radius:999px}
+.hspacer{flex:1}
+.hbtn{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:#fff}
+.hbtn:hover{border-color:var(--red);color:var(--red)}
+.hbtn svg{width:17px;height:17px}
+.wrap{max-width:1050px;margin:20px auto 40px;padding:0 16px}
+.tabs{display:flex;gap:8px;margin-bottom:18px}
+.tab{padding:10px 22px;border-radius:12px;font-weight:800;font-size:15px;background:#fff;border:1.5px solid var(--line);color:var(--mut)}
+.tab.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font-size:23px;color:var(--teal)}
+.stat span{font-size:13px;color:var(--mut);font-weight:700}
+.orow1{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+.onum{font-weight:800;font-size:15.5px}
+.odate{font-size:12.5px;color:var(--mut)}
+.ocust{font-size:14px;margin-top:8px;line-height:1.8}
+.ocust b{color:var(--ink)}
+.oitems{font-size:13.5px;color:var(--mut);margin-top:8px;line-height:1.7;border-top:1px dashed var(--line);padding-top:8px}
+.ofoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.ototal{font-weight:800;color:var(--teal);font-size:16px}
+.status{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
+.st-new{background:#dbeafe;color:#1d4ed8}.st-preparing{background:#fef3c7;color:#b45309}.st-shipping{background:#e0e7ff;color:#4338ca}.st-delivered{background:#dcfce7;color:#15803d}.st-canceled{background:#fee2e2;color:#b91c1c}
+select.stsel{width:auto;padding:7px 11px;font-size:13.5px;font-weight:700}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px}
+.pitem{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pitem img{width:100%;aspect-ratio:1;object-fit:cover;background:#f0ede7;display:block}
+.pbody{padding:11px 13px}
+.pname{font-weight:800;font-size:15px}
+.pmeta{font-size:13px;color:var(--mut);margin:3px 0 8px}
+.prow{display:flex;gap:7px}
+.sbtn{flex:1;padding:8px;border-radius:10px;font-weight:800;font-size:13px;border:1.5px solid var(--line)}
+.sbtn.edit{color:var(--teal);border-color:var(--teal)}
+.sbtn.del{color:var(--red);border-color:#fecaca}
+.off{opacity:.45}
+.bigbtn{background:var(--teal);color:#fff;font-weight:800;font-size:15.5px;padding:12px 26px;border-radius:13px}
+.bigbtn:hover{background:var(--teal-d)}
+.bigbtn:disabled{opacity:.5}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{background:#fef2f2;color:var(--red);font-size:13.5px;font-weight:700;padding:9px 12px;border-radius:10px;margin-bottom:11px}
+/* auth screen */
+.authbox{max-width:400px;margin:60px auto;background:#fff;border-radius:20px;padding:26px;border:1px solid var(--line)}
+.authbox h1{font-size:21px;font-weight:800;color:var(--teal);margin-bottom:4px}
+.authbox p{font-size:13.5px;color:var(--mut);margin-bottom:16px}
+.mtabs{display:flex;background:#f3f0ea;border-radius:12px;padding:4px;margin-bottom:16px}
+.mtabs button{flex:1;padding:9px;border-radius:9px;font-weight:800;font-size:14px;color:var(--mut)}
+.mtabs button.on{background:#fff;color:var(--teal);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.authbox .bigbtn{width:100%}
+/* product form modal */
+.modal{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}
+.modal[hidden]{display:none}
+.mcard{background:#fff;border-radius:20px;width:min(480px,100%);max-height:92vh;overflow-y:auto;padding:22px}
+.mtitle{font-weight:800;font-size:18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.xbtn{color:var(--mut);padding:4px}.xbtn svg{width:20px;height:20px}
+.imgprev{width:90px;height:90px;border-radius:14px;object-fit:cover;border:1px solid var(--line);background:#f0ede7}
+.chk{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.chk input{width:auto}
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(80px);background:#111827;color:#fff;padding:11px 22px;border-radius:12px;font-weight:700;font-size:14px;z-index:200;transition:.25s;opacity:0}
+#toast.show{transform:translateX(50%);opacity:1}
+.empty{text-align:center;padding:44px 0;color:var(--mut)}
+.addnew{display:flex;justify-content:flex-end;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div id="authView">
+  <div class="authbox">
+    <h1>لوحة تحكم حيواناتي</h1>
+    <p>خاصة بالبائعين فقط — إدارة المنتجات والطلبات.</p>
+    <div class="mtabs">
+      <button id="tabLogin" class="on">تسجيل دخول</button>
+      <button id="tabSignup">حساب بائع جديد</button>
+    </div>
+    <div class="err" id="authErr" hidden></div>
+    <div class="field" id="nameField" hidden><label>الاسم</label><input id="fName" placeholder="اسم البائع"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" dir="ltr"></div>
+    <div class="field"><label>كلمة السر</label><input id="fPass" type="password" dir="ltr"></div>
+    <div class="field" id="codeField" hidden><label>كود البائع</label><input id="fCode" dir="ltr" placeholder="الكود اللي استلمته من إدارة المتجر"></div>
+    <button class="bigbtn" id="authGo">دخول</button>
+  </div>
+</div>
+
+<div id="appView" hidden>
+<header>
+  <div class="hwrap">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13.5c-2.6 0-5.5 2.1-5.5 4.4 0 1.5 1.1 2.6 2.7 2.6 1 0 1.8-.4 2.8-.4s1.8.4 2.8.4c1.6 0 2.7-1.1 2.7-2.6 0-2.3-2.9-4.4-5.5-4.4zM6.2 8.4c-1 .3-1.9 1.6-1.7 3 .2 1.3 1.2 2.3 2.2 2 1-.4 1.7-1.8 1.5-3.1-.2-1.4-1.1-2.2-2-1.9zm11.6 0c-.9-.3-1.8.5-2 1.9-.2 1.3.5 2.7 1.5 3.1 1 .3 2-.7 2.2-2 .2-1.4-.7-2.7-1.7-3zM9.4 3.6c-1.1.2-1.9 1.7-1.7 3.2.2 1.4 1.2 2.4 2.2 2.2 1.1-.2 1.9-1.7 1.7-3.2-.2-1.4-1.2-2.4-2.2-2.2zm5.2 0c-1-.2-2 .8-2.2 2.2-.2 1.5.6 3 1.7 3.2 1 .2 2-.8 2.2-2.2.2-1.5-.6-3-1.7-3.2z"/></svg>
+      حيواناتي
+    </div>
+    <span class="tag">لوحة البائع</span>
+    <div class="hspacer"></div>
+    <button class="hbtn" id="logoutBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+      خروج
+    </button>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" id="tabOrders">الطلبات</button>
+    <button class="tab" id="tabProducts">المنتجات</button>
+  </div>
+
+  <div id="ordersPane">
+    <div class="stats">
+      <div class="stat"><b id="stNew">0</b><span>طلبات جديدة</span></div>
+      <div class="stat"><b id="stActive">0</b><span>قيد التنفيذ</span></div>
+      <div class="stat"><b id="stDone">0</b><span>اتسلمت</span></div>
+      <div class="stat"><b id="stTotal">0</b><span>إجمالي المبيعات (ج.م)</span></div>
+    </div>
+    <div id="ordersList"></div>
+  </div>
+
+  <div id="productsPane" hidden>
+    <div class="addnew"><button class="bigbtn" id="newProdBtn">+ منتج جديد</button></div>
+    <div class="plist" id="prodList"></div>
+  </div>
+</div>
+</div>
+
+<!-- product form -->
+<div class="modal" id="pModal" hidden>
+  <div class="mcard">
+    <div class="mtitle"><span id="pTitle">منتج جديد</span>
+      <button class="xbtn" data-close="pModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="err" id="pErr" hidden></div>
+    <div class="field"><label>اسم المنتج</label><input id="pName"></div>
+    <div class="field"><label>الوصف</label><textarea id="pDesc" rows="2"></textarea></div>
+    <div class="frow">
+      <div class="field"><label>السعر (ج.م)</label><input id="pPrice" type="number" min="0" step="any" dir="ltr"></div>
+      <div class="field"><label>المخزون</label><input id="pStock" type="number" min="0" dir="ltr"></div>
+    </div>
+    <div class="field"><label>القسم</label>
+      <select id="pCat"><option>كلاب</option><option>قطط</option><option>أكل</option><option>إكسسوارات</option><option>طيور وأسماك</option><option>أخرى</option></select>
+    </div>
+    <div class="field"><label>صورة المنتج</label>
+      <div style="display:flex;gap:12px;align-items:center">
+        <img class="imgprev" id="pPrev" src="" alt="">
+        <input type="file" id="pImg" accept="image/*" style="padding:9px">
+      </div>
+    </div>
+    <div class="field chk"><input type="checkbox" id="pActive" checked><label for="pActive" style="margin:0">ظاهر في المتجر</label></div>
+    <button class="bigbtn" id="pSave" style="width:100%">حفظ المنتج</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SBU='https://tqupdxqqtdtfjwlyalcz.supabase.co', SBK='sb_publishable_5JECNnoeK0MWdLEDtqraPg_4YEa16Mm';
+const sb=supabase.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sb_petstore_admin'}});
+const $=id=>document.getElementById(id);
+const ST={new:'جديد',preparing:'قيد التجهيز',shipping:'في الطريق',delivered:'تم التسليم',canceled:'ملغي'};
+const fmt=n=>(+n).toLocaleString('en-EG');
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let user=null, products=[], editing=null, newImgFile=null;
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(session){user=session.user; await enter();}
+}
+async function enter(){
+  const {data:prof}=await sb.from('petstore_profiles').select('*').eq('user_id',user.id).maybeSingle();
+  if(!prof||prof.role!=='seller'){
+    $('authErr').textContent='الحساب ده مش حساب بائع. سجل خروج وادخل بحساب بائع.';
+    $('authErr').hidden=false; await sb.auth.signOut(); return;
+  }
+  $('authView').hidden=true; $('appView').hidden=false;
+  loadOrders(); loadProducts();
+}
+let mode='login';
+function setMode(m){mode=m;$('tabLogin').classList.toggle('on',m==='login');$('tabSignup').classList.toggle('on',m==='signup');$('nameField').hidden=m==='login';$('codeField').hidden=m==='login';$('authGo').textContent=m==='login'?'دخول':'إنشاء حساب البائع';$('authErr').hidden=true}
+$('tabLogin').onclick=()=>setMode('login'); $('tabSignup').onclick=()=>setMode('signup');
+$('authGo').onclick=async()=>{
+  const email=$('fEmail').value.trim(),pass=$('fPass').value,name=$('fName').value.trim(),code=$('fCode').value.trim();
+  $('authErr').hidden=true;
+  if(!email||pass.length<6){$('authErr').textContent='اكتب بريد صحيح وكلمة سر ٦ حروف على الأقل.';$('authErr').hidden=false;return}
+  $('authGo').disabled=true;
+  try{
+    if(mode==='signup'){
+      if(!name||!code){$('authErr').textContent='اكتب الاسم وكود البائع.';$('authErr').hidden=false;return}
+      const r=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
+      if(r.error) throw r.error;
+      const {data:ok,error:e2}=await sb.rpc('petstore_register_seller',{code});
+      if(e2||!ok){await sb.auth.signOut();$('authErr').textContent='كود البائع غلط.';$('authErr').hidden=false;return}
+      user=r.data.user||r.session?.user;
+      toast('اتعمل حساب البائع!');
+      await enter();
+    } else {
+      const r=await sb.auth.signInWithPassword({email,password:pass});
+      if(r.error){$('authErr').textContent=r.error.message==='Invalid login credentials'?'البريد أو كلمة السر غلط.':r.error.message;$('authErr').hidden=false;return}
+      user=r.data.user; await enter();
+    }
+  } finally {$('authGo').disabled=false}
+};
+$('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+/* tabs */
+$('tabOrders').onclick=()=>{swTab(true)}; $('tabProducts').onclick=()=>{swTab(false)};
+function swTab(orders){
+  $('tabOrders').classList.toggle('on',orders);$('tabProducts').classList.toggle('on',!orders);
+  $('ordersPane').hidden=!orders;$('productsPane').hidden=orders;
+  if(orders)loadOrders();else loadProducts();
+}
+
+/* orders */
+async function loadOrders(){
+  $('ordersList').innerHTML='<div class="empty">بنحمّل الطلبات...</div>';
+  const {data:ords,error}=await sb.from('petstore_orders').select('*').order('created_at',{ascending:false});
+  if(error){$('ordersList').innerHTML='<div class="empty">مشكلة في التحميل.</div>';return}
+  const ids=(ords||[]).map(o=>o.id);
+  let items=[];
+  if(ids.length){const r=await sb.from('petstore_order_items').select('*').in('order_id',ids);items=r.data||[]}
+  $('stNew').textContent=ords.filter(o=>o.status==='new').length;
+  $('stActive').textContent=ords.filter(o=>['preparing','shipping'].includes(o.status)).length;
+  $('stDone').textContent=ords.filter(o=>o.status==='delivered').length;
+  $('stTotal').textContent=fmt(ords.filter(o=>o.status!=='canceled').reduce((a,o)=>a+(+o.total),0));
+  if(!ords.length){$('ordersList').innerHTML='<div class="empty">مفيش طلبات لسه.</div>';return}
+  $('ordersList').innerHTML=ords.map(o=>{
+    const its=items.filter(i=>i.order_id===o.id);
+    return `<div class="card">
+      <div class="orow1">
+        <div><div class="onum">طلب <span dir="ltr">#${o.id.slice(0,8)}</span></div><div class="odate">${new Date(o.created_at).toLocaleString('ar-EG')}</div></div>
+        <span class="status st-${o.status}">${ST[o.status]||o.status}</span>
+      </div>
+      <div class="ocust">
+        <b>${esc(o.customer_name)}</b> · <span dir="ltr">${esc(o.phone)}</span><br>
+        ${esc(o.city)} — ${esc(o.address)}${o.notes?'<br>ملاحظات: '+esc(o.notes):''}
+      </div>
+      <div class="oitems">${its.map(i=>`${esc(i.name)} × ${i.qty} (${fmt(i.price*i.qty)})`).join('<br>')}</div>
+      <div class="ofoot">
+        <span class="ototal">الإجمالي: ${fmt(o.total)} ج.م</span>
+        <select class="stsel" data-oid="${o.id}">
+          ${Object.keys(ST).map(k=>`<option value="${k}" ${o.status===k?'selected':''}>${ST[k]}</option>`).join('')}
+        </select>
+      </div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.stsel').forEach(s=>s.onchange=async()=>{
+    const {error}=await sb.from('petstore_orders').update({status:s.value}).eq('id',s.dataset.oid);
+    if(error){toast('مشكلة في التحديث');return}
+    toast('اتحدّثت حالة الطلب'); loadOrders();
+  });
+}
+
+/* products */
+async function loadProducts(){
+  $('prodList').innerHTML='<div class="empty" style="grid-column:1/-1">بنحمّل المنتجات...</div>';
+  const {data,error}=await sb.from('petstore_products').select('*').order('created_at');
+  if(error){$('prodList').innerHTML='<div class="empty" style="grid-column:1/-1">مشكلة في التحميل.</div>';return}
+  products=data||[];
+  if(!products.length){$('prodList').innerHTML='<div class="empty" style="grid-column:1/-1">مفيش منتجات. ضيف أول منتج!</div>';return}
+  $('prodList').innerHTML=products.map(p=>`
+    <div class="pitem ${p.active?'':'off'}">
+      <img src="${esc(p.image_url)}" loading="lazy">
+      <div class="pbody">
+        <div class="pname">${esc(p.name)}</div>
+        <div class="pmeta">${fmt(p.price)} ج.م · ${esc(p.category)} · مخزون: ${p.stock}${p.active?'':' · مخفي'}</div>
+        <div class="prow">
+          <button class="sbtn edit" data-edit="${p.id}">تعديل</button>
+          <button class="sbtn del" data-del="${p.id}">مسح</button>
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openForm(products.find(p=>p.id===b.dataset.edit)));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!confirm('تمسح المنتج ده نهائي؟'))return;
+    const {error}=await sb.from('petstore_products').delete().eq('id',b.dataset.del);
+    if(error){toast('مشكلة في المسح');return}
+    toast('اتمسح');loadProducts();
+  });
+}
+$('newProdBtn').onclick=()=>openForm(null);
+function openForm(p){
+  editing=p; newImgFile=null; $('pImg').value='';
+  $('pTitle').textContent=p?'تعديل منتج':'منتج جديد';
+  $('pName').value=p?.name||''; $('pDesc').value=p?.description||'';
+  $('pPrice').value=p?+p.price:''; $('pStock').value=p?p.stock:10;
+  $('pCat').value=p?.category||'كلاب'; $('pActive').checked=p?p.active:true;
+  $('pPrev').src=p?.image_url||''; $('pErr').hidden=true;
+  $('pModal').hidden=false;
+}
+$('pImg').onchange=e=>{newImgFile=e.target.files[0]||null; if(newImgFile)$('pPrev').src=URL.createObjectURL(newImgFile)};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).hidden=true);
+$('pSave').onclick=async()=>{
+  const name=$('pName').value.trim(),desc=$('pDesc').value.trim(),price=+$('pPrice').value,stock=+$('pStock').value,cat=$('pCat').value,active=$('pActive').checked;
+  $('pErr').hidden=true;
+  if(!name||!(price>=0)){ $('pErr').textContent='اكتب الاسم والسعر.';$('pErr').hidden=false;return }
+  $('pSave').disabled=true;
+  try{
+    let image_url=editing?.image_url||'';
+    if(newImgFile){
+      const ext=(newImgFile.name.split('.').pop()||'jpg').toLowerCase();
+      const path='p-'+Date.now()+'.'+ext;
+      const {error:up}=await sb.storage.from('petstore').upload(path,newImgFile,{upsert:true,contentType:newImgFile.type||'image/jpeg'});
+      if(up){$('pErr').textContent='مشكلة في رفع الصورة.';$('pErr').hidden=false;return}
+      image_url=SBU+'/storage/v1/object/public/petstore/'+path;
+    }
+    const row={name,description:desc,price,stock,category:cat,active,image_url};
+    let r;
+    if(editing) r=await sb.from('petstore_products').update(row).eq('id',editing.id);
+    else r=await sb.from('petstore_products').insert(row);
+    if(r.error){$('pErr').textContent='مشكلة في الحفظ.';$('pErr').hidden=false;return}
+    $('pModal').hidden=true; toast('اتحفظ المنتج'); loadProducts();
+  } finally {$('pSave').disabled=false}
+};
+boot();
+</script>
+</body>
+</html>
