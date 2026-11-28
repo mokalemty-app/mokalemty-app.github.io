@@ -521,7 +521,7 @@ function applyQ(){
   }});
 }
 var gotStream=false;
-function vidCheck(){if(!cur||audioOnly)return;var rv=$('remote');var ok=rv.videoWidth>0&&!rv.paused;var ics=cur.peerConnection?cur.peerConnection.iceConnectionState:'';var bad=ics==='failed'||ics==='disconnected'||ics==='checking'||ics==='new';$('noVid').textContent=bad?'الاتصال المباشر بين الجهازين مش راضي يتم (غالبا النت على الموبايل أو الشبكتين مختلفين). المكالمة محتاجة سيرفر TURN مجاني، جرب نفس الواي فاي للاتنين':'مفيش فيديو واصل لسه... اتأكد إن الكاميرا شغالة عند الطرف التاني';$('noVid').style.display=ok?'none':'block';if(!ok){try{rv.play().catch(function(){})}catch(e){}setTimeout(vidCheck,5000)}}
+function vidCheck(){if(!cur||audioOnly)return;var rv=$('remote');var ok=rv.videoWidth>0&&!rv.paused;var ics=cur.peerConnection?cur.peerConnection.iceConnectionState:'';if(!cur._vt)cur._vt=Date.now();var age=Date.now()-cur._vt;var bad=ics==='failed'||(age>25000&&ics!=='connected'&&ics!=='completed');if(!ok&&!bad&&(ics==='checking'||ics==='new'||ics===''))$('noVid').textContent='بيتم الاتصال... ثواني';else $('noVid').textContent=bad?'الاتصال المباشر بين الجهازين مش راضي يتم (غالبا النت على الموبايل أو الشبكتين مختلفين). المكالمة محتاجة سيرفر TURN مجاني، جرب نفس الواي فاي للاتنين':'مفيش فيديو واصل لسه... اتأكد إن الكاميرا شغالة عند الطرف التاني';$('noVid').style.display=ok?'none':'block';if(!ok){try{rv.play().catch(function(){})}catch(e){}setTimeout(vidCheck,5000)}}
 $('tapSnd').onclick=function(){var rv=$('remote');rv.muted=false;rv.play().catch(function(){});$('tapSnd').style.display='none'};
 function attach(call,who){
  cur=call;gotStream=false;show('call');$('cstat').textContent=dispName(who);
@@ -552,6 +552,7 @@ function callFriend(n,ao){
  }).catch(function(){msg('مش قادر أفتح الكاميرا/المايك، اتأكد من الصلاحيات')});
 }
 function onCall(c){
+ if(incCall&&!cur){var _f=clean((c.metadata&&c.metadata.from)||String(c.peer).replace(PFX,''));if(incCall._from===_f){var _o=incCall;incCall=null;try{_o.close()}catch(e){}}}
  if(cur||incCall||mySt==='dnd'){var fr0=clean((c.metadata&&c.metadata.from)||String(c.peer).replace(PFX,''));var l0=logCalls();l0.unshift({u:fr0,k:'in',a:(c.metadata&&c.metadata.audio)?1:0,ts:Date.now(),d:0,r:'miss'});localStorage.setItem('sc_cl_'+me,JSON.stringify(l0.slice(0,100)));renderNav();c.close();return}
  incCall=c;audioOnly=!!(c.metadata&&c.metadata.audio);var from=clean((c.metadata&&c.metadata.from)||String(c.peer).replace(PFX,''));
  c._from=from;startLog(from,'in');$('incAv').innerHTML=avatar(from,120,false);$('incName').textContent=dispName(from);$('incKind').textContent=audioOnly?'مكالمة صوتية':'مكالمة فيديو';show('inc');
@@ -965,14 +966,27 @@ V.innerHTML='<div id="vTop" style="display:flex;gap:10px;align-items:center;padd
 document.body.appendChild(V);
 var vItems=[],vI=0,vTimer=null,vOnClose=null;
 function vShow(){clearTimeout(vTimer);var it=vItems[vI],b=$('vBody');if(!it){closeV();return}
- $('vWho').textContent=it.who||'';$('vDel').style.display=it.own?'':'none';$('vCnt').textContent=it.own&&it.views!=null?(it.views+' شاف القصة'):'';
+ $('vWho').textContent=it.who||'';$('vDel').style.display=it.own?'':'none';setCnt(it);
  $('vBar').innerHTML=vItems.map(function(x,i){return '<div style="flex:1;height:3px;border-radius:2px;background:'+(i<vI?'#fff':i===vI?'#8ab4ff':'#444')+'"></div>'}).join('');
  b.innerHTML='';var w;
  if(it.kind==='img'){w=document.createElement('img');w.src=it.url;w.style.cssText='max-width:100%;max-height:100%;object-fit:contain';vTimer=setTimeout(vNext,6000)}
  else{w=document.createElement('video');w.src=it.url;w.autoplay=true;w.controls=false;w.setAttribute('playsinline','');w.style.cssText='max-width:100%;max-height:100%';w.onended=vNext;w.onerror=function(){vTimer=setTimeout(vNext,2000)}}
  b.appendChild(w);if(it.onSeen)it.onSeen()}
+
+function setCnt(it){var c=$('vCnt');if(it.own&&it.views!=null){c.innerHTML='<span style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;background:#1d2a4d;cursor:pointer">'+ic('eye',18)+' '+it.views+' شاف القصة &nbsp;'+ic('up',14)+'</span>';c.onclick=function(e){e.stopPropagation();showViewers(it)}}else{c.innerHTML='';c.onclick=null}}
+IC.up='<path d="M18 15l-6-6-6 6"/>';
+var vSheet=document.createElement('div');vSheet.style.cssText='position:absolute;left:0;right:0;bottom:0;max-height:60%;overflow:auto;background:#121a33;border-radius:18px 18px 0 0;padding:14px;display:none;box-shadow:0 -6px 24px #0008;z-index:2';V.appendChild(vSheet);
+function ago(ts){var d=new Date(ts),n=new Date(),m=Math.round((n-d)/60000),hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);if(m<1)return 'دلوقتي';if(m<60)return 'من '+m+' دقيقة';return (d.toDateString()===n.toDateString()?'النهاردة ':'امبارح ')+hh}
+function showViewers(it){clearTimeout(vTimer);vSheet.style.display='block';var L=it.vlist||[];vSheet.innerHTML='<div style="display:flex;align-items:center;margin-bottom:10px"><b style="flex:1">'+ic('eye',18)+' شاهدوا القصة ('+L.length+')</b><button class="sec" id="vsx" style="padding:6px 12px">'+ic('xx',16)+'</button></div><div id="vsl">'+(L.length?'':'<div style="opacity:.7;padding:10px">لسه حد ما شاف القصة</div>')+'</div>';
+ $('vsx').onclick=function(e){e.stopPropagation();vSheet.style.display='none';if(vItems[vI]&&vItems[vI].kind==='img')vTimer=setTimeout(vNext,6000)};
+ var ids=L.map(function(x){return x.viewer});
+ function row(x,nm){return '<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #223"><div style="flex:1;font-weight:600">'+esc(nm)+'</div><div style="font-size:12px;opacity:.75">'+ago(x.seen_at)+'</div></div>'}
+ function paint(map){$('vsl').innerHTML=L.map(function(x){return row(x,map[x.viewer]||cloudName(x.viewer)||'مستخدم')}).join('')+( L.length?'':$('vsl').innerHTML)}
+ if(ids.length)SB.from('profiles').select('id,username').in('id',ids).then(function(r){var m={};(r.data||[]).forEach(function(p){m[p.id]='@'+p.username});paint(m)});
+}
+(function(){var y0=null;V.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});V.addEventListener('touchend',function(e){if(y0===null)return;var dy=e.changedTouches[0].clientY-y0;y0=null;var it=vItems[vI];if(dy<-70&&it&&it.own&&it.views!=null)showViewers(it)})})();
 function vNext(){vI++;if(vI>=vItems.length)closeV();else vShow()}
-function closeV(){clearTimeout(vTimer);V.style.display='none';$('vBody').innerHTML='';if(vOnClose)vOnClose()}
+function closeV(){clearTimeout(vTimer);vSheet.style.display='none';V.style.display='none';$('vBody').innerHTML='';if(vOnClose)vOnClose()}
 window.openViewer=function(items,i,onClose){vItems=items;vI=i||0;vOnClose=onClose;V.style.display='flex';vShow()};
 $('vX').innerHTML=ic('xx',18);$('vX').onclick=closeV;
 $('vBody').onclick=function(e){var x=e.clientX/window.innerWidth;if(x<0.3&&vI>0){vI--;vShow()}else vNext()};
@@ -1001,7 +1015,7 @@ sr.addEventListener('click',function(e){
  if(!ss.length){if(id===cloudUid())sf.click();return}
  var own=id===cloudUid(),who=own?'قصتي':dispName(cloudName(id));
  var items=ss.map(function(s){var it={id:s.id,kind:s.kind==='video'?'vid':'img',url:SB.storage.from('media').getPublicUrl(s.path).data.publicUrl,path:s.path,who:who,own:own};
-  it.onSeen=function(){if(!own&&!seen[s.id]){seen[s.id]=1;SB.from('story_views').insert({story:s.id,viewer:cloudUid()}).then(function(){})}if(own){SB.from('story_views').select('viewer',{count:'exact',head:true}).eq('story',s.id).then(function(r){it.views=r.count||0;if(vItems[vI]===it)$('vCnt').textContent='👁 '+it.views+' شاف القصة'})}};
+  it.onSeen=function(){if(!own&&!seen[s.id]){seen[s.id]=1;SB.from('story_views').insert({story:s.id,viewer:cloudUid()}).then(function(){})}if(own){SB.from('story_views').select('viewer,seen_at').eq('story',s.id).order('seen_at',{ascending:false}).then(function(r){it.vlist=r.data||[];it.views=it.vlist.length;if(vItems[vI]===it)setCnt(it)})}};
   return it});
  openViewer(items,0,drawStories)});
 sf.onchange=function(){var f=this.files&&this.files[0];this.value='';if(!f)return;msg('جاري رفع القصة...');
@@ -1041,7 +1055,7 @@ callFriend=function(n,ao){
   var iv=setInterval(function(){
    if(!cur||cur._t0!==t0||gotStream){clearInterval(iv);return}
    if(Date.now()-t0>45000){clearInterval(iv);endCall(dispName(n)+' مردش');return}
-   if(wasOff&&online[n]){wasOff=false;setTimeout(redial,1500);return}
+   if(wasOff&&online[n]&&window._unavAt>=cur._dialAt){wasOff=false;setTimeout(redial,1500);return}
    if(tries>0&&tries<4&&window._unavAt>cur._dialAt)setTimeout(redial,1500);
   },1000);
  }).catch(function(){msg('مش قادر أفتح الكاميرا/المايك، اتأكد من الصلاحيات')});
