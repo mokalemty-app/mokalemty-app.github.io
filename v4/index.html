@@ -428,7 +428,7 @@ function flushOut(n){
  hs.forEach(function(m){if(m.f&&!m.s&&m.id&&(!m.lt||now-m.lt>4000)){m.lt=now;contact(n,{t:'m',id:m.id,x:m.x,ts:m.ts})}});
  localStorage.setItem('sc_c_'+n,JSON.stringify(hs));
 }
-function lastNtf(n,k){var o=load('sc_ntf',{}),t=o[n+k]||0;if(Date.now()-t<(k==='c'?15000:60000))return false;o[n+k]=Date.now();localStorage.setItem('sc_ntf',JSON.stringify(o));return true}
+function lastNtf(n,k){var o=load('sc_ntf',{}),t=o[n+k]||0;if(Date.now()-t<(k==='c'?15000:15000))return false;o[n+k]=Date.now();localStorage.setItem('sc_ntf',JSON.stringify(o));return true}
 function ntfy(n,kind){
  var p=profs[n];if(!p||!p.tp)return;
  var body={topic:p.tp,title:'مكالمتي',message:kind==='call'?('مكالمة واردة من '+(myp.nm||me)):kind==='test'?'ده إشعار تجريبي':('رسالة جديدة من '+(myp.nm||me)),priority:kind==='call'?5:3,tags:[kind==='call'?'phone':'speech_balloon']};
@@ -453,7 +453,7 @@ $('chVoice').onclick=function(){var n=chatWith;chatWith=null;callFriend(n,true)}
 $('chSend').onclick=function(){var t=$('chIn').value.trim();if(!t)return;var n=chatWith;$('chIn').value='';
  var hs=load('sc_c_'+n,[]),m={id:rid(),f:1,x:t,ts:Date.now(),s:0};hs.push(m);localStorage.setItem('sc_c_'+n,JSON.stringify(hs.slice(-200)));drawChat();
  contact(n,{t:'m',id:m.id,x:t,ts:m.ts});
- setTimeout(function(){var h2=load('sc_c_'+n,[]);var q=h2.filter(function(x){return x.id===m.id})[0];if(q&&!q.s&&lastNtf(n,'m'))ntfy(n,'msg')},4000)};
+ setTimeout(function(){var h2=load('sc_c_'+n,[]);var q=h2.filter(function(x){return x.id===m.id})[0];if(q&&(q.s||0)<2&&lastNtf(n,'m'))ntfy(n,'msg')},2500)};
 $('chIn').addEventListener('keydown',function(e){if(e.key==='Enter')$('chSend').click()});
 
 /* ---------- chats + calls tabs ---------- */
@@ -1091,5 +1091,12 @@ window.refreshSuggest=function(){
  SB.rpc('suggest_users').then(function(r){var d=r.data||[];sug.innerHTML=d.length?'<h2>ناس ممكن تعرفهم · '+esc(myp.city)+'</h2>'+d.map(card).join(''):'<div class="sub" style="margin-top:10px">لسه مفيش حد تاني من '+esc(myp.city)+'.</div>'})};
 window.addEventListener('cloud-synced',function(){refreshSuggest()});
 })();
+
+(function(){function bn(){try{if(!window.NB||!NB.batteryOk)return;if(localStorage.getItem('bn_done')==='1')return;var need=!NB.batteryOk();if(!need){localStorage.setItem('bn_done','1');return}
+ if(document.getElementById('bnBar'))return;var d=document.createElement('div');d.id='bnBar';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:60;background:#1d2a4d;border:1px solid #4f8bff;border-radius:14px;padding:12px;direction:rtl;box-shadow:0 6px 24px #000a;color:#fff';
+ d.innerHTML='<b>عشان توصلك إشعارات والتطبيق مقفول</b><div style="font-size:13px;opacity:.9;margin:6px 0">اضغط الزر وسيب التطبيق يشتغل في الخلفية (اختار السماح). وتأكد إن الإشعارات شغالة للتطبيق.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bnA">السماح بالعمل في الخلفية</button><button id="bnB" class="sec">إعدادات الإشعارات</button><button id="bnC" class="sec">لاحقاً</button></div>';
+ document.body.appendChild(d);document.getElementById('bnA').onclick=function(){NB.askBattery()};document.getElementById('bnB').onclick=function(){NB.notifSettings()};document.getElementById('bnC').onclick=function(){d.remove();localStorage.setItem('bn_done','1')};
+ document.addEventListener('visibilitychange',function(){if(!document.hidden&&NB.batteryOk()){var x=document.getElementById('bnBar');if(x)x.remove();localStorage.setItem('bn_done','1')}})}catch(e){}}
+ var ae=window.afterEnter;window.afterEnter=function(){try{ae&&ae()}catch(e){}setTimeout(bn,2500)}})();
 </script>
 </body></html>
