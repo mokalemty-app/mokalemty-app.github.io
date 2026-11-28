@@ -216,10 +216,11 @@ svg{pointer-events:none}
 <script>
 var PFX='sc3-';
 var $=function(i){return document.getElementById(i)};
-var ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'turn:freestun.net:3478',username:'free',credential:'free'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
- {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
- {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
- {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}];
+var ICE=[{urls:'stun:stun.relay.metered.ca:80'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'},
+ {urls:'turn:global.relay.metered.ca:80',username:'43fc91147bceb839bad8da7d',credential:'cjVqoP0+nq4CtXXo'},
+ {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'43fc91147bceb839bad8da7d',credential:'cjVqoP0+nq4CtXXo'},
+ {urls:'turn:global.relay.metered.ca:443',username:'43fc91147bceb839bad8da7d',credential:'cjVqoP0+nq4CtXXo'},
+ {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'43fc91147bceb839bad8da7d',credential:'cjVqoP0+nq4CtXXo'}];
 function eff(){return quality==='auto'?autoTier:quality}
 var Q={low:{w:320,h:240,f:12,br:150000},med:{w:480,h:360,f:20,br:350000},high:{w:1280,h:720,f:30,br:1200000}};
 var STL={on:'متاح',busy:'مشغول',dnd:'عدم الإزعاج',off:'أوفلاين'};
