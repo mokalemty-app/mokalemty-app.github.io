@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حيواناتي | متجر الحيوانات الأليفة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#0f766e;--teal-d:#115e59;--amber:#f59e0b;--bg:#faf7f2;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e1da;--red:#dc2626;--green:#16a34a}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Cairo',sans-serif}
+body{background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select,textarea{font-family:inherit;font-size:15px;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:#fff;width:100%;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+svg{flex-shrink:0}
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1100px;margin:auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:21px;color:var(--teal)}
+.logo svg{width:30px;height:30px}
+.hspacer{flex:1}
+.hbtn{display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:12px;font-weight:700;font-size:14px;color:var(--ink);border:1.5px solid var(--line);background:#fff;transition:.15s}
+.hbtn:hover{border-color:var(--teal);color:var(--teal)}
+.hbtn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.hbtn.primary:hover{background:var(--teal-d)}
+.hbtn svg{width:18px;height:18px}
+.badge{position:absolute;top:-6px;left:-6px;background:var(--amber);color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.cartbtn{position:relative}
+/* hero */
+.hero{max-width:1100px;margin:18px auto 6px;padding:26px 20px;background:linear-gradient(135deg,#0f766e,#14b8a6);border-radius:20px;color:#fff;margin-right:16px;margin-left:16px}
+@media(min-width:1132px){.hero{margin-right:auto;margin-left:auto}}
+.hero h1{font-size:24px;font-weight:800;margin-bottom:6px}
+.hero p{opacity:.92;font-size:15px}
+.hero .cod{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:rgba(255,255,255,.18);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700}
+.hero .cod svg{width:16px;height:16px}
+/* toolbar */
+.toolbar{max-width:1100px;margin:16px auto;padding:0 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.searchbox{flex:1;min-width:200px;position:relative}
+.searchbox input{padding-right:40px}
+.searchbox svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;max-width:100%}
+.chip{white-space:nowrap;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:14px;color:var(--mut);transition:.15s}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+/* grid */
+.grid{max-width:1100px;margin:6px auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.pcard{background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:.2s}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.08)}
+.pimg{width:100%;aspect-ratio:1;object-fit:cover;background:#f0ede7;display:block}
+.pbody{padding:13px 14px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.ptag{align-self:flex-start;font-size:11.5px;font-weight:800;color:var(--teal);background:#ccfbf1;padding:3px 10px;border-radius:999px}
+.pname{font-weight:800;font-size:16px}
+.pdesc{font-size:13px;color:var(--mut);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prow{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
+.price{font-weight:800;font-size:17px;color:var(--teal)}
+.price small{font-size:12px;color:var(--mut);font-weight:600}
+.addbtn{display:flex;align-items:center;gap:6px;background:var(--amber);color:#fff;font-weight:800;font-size:13.5px;padding:9px 14px;border-radius:12px;transition:.15s}
+.addbtn:hover{background:#d97706}
+.addbtn svg{width:16px;height:16px}
+.empty{grid-column:1/-1;text-align:center;padding:50px 0;color:var(--mut)}
+/* drawer */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;opacity:0;pointer-events:none;transition:.2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(400px,92vw);background:#fff;z-index:100;transform:translateX(-105%);transition:.25s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);font-weight:800;font-size:18px}
+.dbody{flex:1;overflow-y:auto;padding:12px 16px}
+.citem{display:flex;gap:11px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.citem img{width:62px;height:62px;border-radius:12px;object-fit:cover;background:#f0ede7}
+.cinfo{flex:1;min-width:0}
+.cname{font-weight:700;font-size:14.5px}
+.cprice{font-size:13px;color:var(--teal);font-weight:700}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:27px;height:27px;border-radius:9px;border:1.5px solid var(--line);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;color:var(--teal)}
+.qty span{min-width:20px;text-align:center;font-weight:800}
+.rm{color:var(--red);padding:6px}
+.rm svg{width:17px;height:17px}
+.dfoot{padding:16px 18px;border-top:1px solid var(--line)}
+.total{display:flex;justify-content:space-between;font-weight:800;font-size:17px;margin-bottom:12px}
+.bigbtn{width:100%;background:var(--teal);color:#fff;font-weight:800;font-size:16px;padding:13px;border-radius:14px;transition:.15s}
+.bigbtn:hover{background:var(--teal-d)}
+.bigbtn:disabled{opacity:.5;cursor:not-allowed}
+/* modal */
+.modal{position:fixed;inset:0;z-index:110;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.5)}
+.modal[hidden]{display:none}
+.mcard{background:#fff;border-radius:20px;width:min(440px,100%);max-height:90vh;overflow-y:auto;padding:22px}
+.mtitle{font-weight:800;font-size:19px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.xbtn{color:var(--mut);padding:4px}
+.xbtn svg{width:20px;height:20px}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.tabs{display:flex;background:#f3f0ea;border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;padding:9px;border-radius:9px;font-weight:800;font-size:14px;color:var(--mut)}
+.tabs button.on{background:#fff;color:var(--teal);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.err{background:#fef2f2;color:var(--red);font-size:13.5px;font-weight:700;padding:9px 12px;border-radius:10px;margin-bottom:11px}
+/* orders */
+.ocard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 17px;margin-bottom:12px}
+.orow1{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.onum{font-weight:800;font-size:15px}
+.odate{font-size:12.5px;color:var(--mut)}
+.status{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px}
+.st-new{background:#dbeafe;color:#1d4ed8}.st-preparing{background:#fef3c7;color:#b45309}.st-shipping{background:#e0e7ff;color:#4338ca}.st-delivered{background:#dcfce7;color:#15803d}.st-canceled{background:#fee2e2;color:#b91c1c}
+.oitems{font-size:13.5px;color:var(--mut);margin-top:8px;line-height:1.7}
+.ototal{font-weight:800;color:var(--teal);margin-top:6px}
+/* success */
+.succ{text-align:center;padding:26px 10px}
+.succ svg{width:64px;height:64px;color:var(--green);margin-bottom:12px}
+/* toast */
+#toast{position:fixed;bottom:22px;right:50%;transform:translateX(50%) translateY(80px);background:#111827;color:#fff;padding:11px 22px;border-radius:12px;font-weight:700;font-size:14px;z-index:200;transition:.25s;opacity:0}
+#toast.show{transform:translateX(50%);opacity:1}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:26px 0 34px}
+.view[hidden]{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 13.5c-2.6 0-5.5 2.1-5.5 4.4 0 1.5 1.1 2.6 2.7 2.6 1 0 1.8-.4 2.8-.4s1.8.4 2.8.4c1.6 0 2.7-1.1 2.7-2.6 0-2.3-2.9-4.4-5.5-4.4zM6.2 8.4c-1 .3-1.9 1.6-1.7 3 .2 1.3 1.2 2.3 2.2 2 1-.4 1.7-1.8 1.5-3.1-.2-1.4-1.1-2.2-2-1.9zm11.6 0c-.9-.3-1.8.5-2 1.9-.2 1.3.5 2.7 1.5 3.1 1 .3 2-.7 2.2-2 .2-1.4-.7-2.7-1.7-3zM9.4 3.6c-1.1.2-1.9 1.7-1.7 3.2.2 1.4 1.2 2.4 2.2 2.2 1.1-.2 1.9-1.7 1.7-3.2-.2-1.4-1.2-2.4-2.2-2.2zm5.2 0c-1-.2-2 .8-2.2 2.2-.2 1.5.6 3 1.7 3.2 1 .2 2-.8 2.2-2.2.2-1.5-.6-3-1.7-3.2z"/></svg>
+      حيواناتي
+    </div>
+    <div class="hspacer"></div>
+    <button class="hbtn" id="ordersBtn" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
+      طلباتي
+    </button>
+    <button class="hbtn" id="authBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span id="authLbl">دخول</span>
+    </button>
+    <button class="hbtn primary cartbtn" id="cartBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.8a2 2 0 002-1.6L22 7H6"/></svg>
+      السلة
+      <span class="badge" id="cartCount" hidden>0</span>
+    </button>
+  </div>
+</header>
+
+<div id="shopView" class="view">
+  <div class="hero">
+    <h1>كل اللي حيوانك الأليف محتاجه، في مكان واحد</h1>
+    <p>كلاب وقطط وطيور، أكل، إكسسوارات وأكثر — اطلب أونلاين وادفع عند الاستلام.</p>
+    <span class="cod">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg>
+      الدفع كاش عند الاستلام
+    </span>
+  </div>
+  <div class="toolbar">
+    <div class="searchbox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="search" placeholder="دوّر على منتج...">
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="grid" id="grid"><div class="empty">بنحمّل المنتجات...</div></div>
+</div>
+
+<div id="ordersView" class="view" hidden>
+  <div class="grid" style="display:block;max-width:700px">
+    <h2 style="font-weight:800;font-size:20px;margin:18px 0 14px">طلباتي</h2>
+    <div id="ordersList"></div>
+  </div>
+</div>
+
+<footer>حيواناتي — متجر الحيوانات الأليفة · الدفع عند الاستلام</footer>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- cart drawer -->
+<div class="drawer" id="drawer">
+  <div class="dhead">
+    سلة المشتريات
+    <button class="xbtn" id="closeDrawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div class="dbody" id="cartBody"></div>
+  <div class="dfoot">
+    <div class="total"><span>الإجمالي</span><span id="cartTotal">0 ج.م</span></div>
+    <button class="bigbtn" id="checkoutBtn">إتمام الطلب — الدفع عند الاستلام</button>
+  </div>
+</div>
+
+<!-- auth modal -->
+<div class="modal" id="authModal" hidden>
+  <div class="mcard">
+    <div class="mtitle">حسابك
+      <button class="xbtn" data-close="authModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="tabs">
+      <button id="tabLogin" class="on">تسجيل دخول</button>
+      <button id="tabSignup">حساب جديد</button>
+    </div>
+    <div class="err" id="authErr" hidden></div>
+    <div class="field" id="nameField" hidden><label>الاسم</label><input id="fName" placeholder="اسمك"></div>
+    <div class="field"><label>البريد الإلكتروني</label><input id="fEmail" type="email" dir="ltr" placeholder="you@example.com"></div>
+    <div class="field"><label>كلمة السر</label><input id="fPass" type="password" dir="ltr" placeholder="٦ حروف على الأقل"></div>
+    <button class="bigbtn" id="authGo">دخول</button>
+  </div>
+</div>
+
+<!-- checkout modal -->
+<div class="modal" id="coModal" hidden>
+  <div class="mcard">
+    <div class="mtitle">بيانات التوصيل
+      <button class="xbtn" data-close="coModal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="err" id="coErr" hidden></div>
+    <div class="field"><label>الاسم بالكامل</label><input id="coName"></div>
+    <div class="field"><label>رقم الموبايل</label><input id="coPhone" type="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+    <div class="field"><label>المحافظة / المدينة</label><input id="coCity" placeholder="مثال: القاهرة"></div>
+    <div class="field"><label>العنوان بالتفصيل</label><textarea id="coAddr" rows="2" placeholder="الشارع، رقم العمارة، الدور..."></textarea></div>
+    <div class="field"><label>ملاحظات (اختياري)</label><input id="coNotes"></div>
+    <div class="total"><span>الإجمالي (كاش عند الاستلام)</span><span id="coTotal"></span></div>
+    <button class="bigbtn" id="coGo">تأكيد الطلب</button>
+  </div>
+</div>
+
+<!-- success modal -->
+<div class="modal" id="okModal" hidden>
+  <div class="mcard succ">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+    <h2 style="font-weight:800;font-size:20px;margin-bottom:8px">طلبك اتسجل بنجاح!</h2>
+    <p style="color:var(--mut);font-size:14.5px;line-height:1.7">رقم الطلب: <b id="okNum" dir="ltr"></b><br>هنتواصل معاك على رقمك لتأكيد الطلب، والدفع كاش عند الاستلام.</p>
+    <button class="bigbtn" style="margin-top:16px" data-close="okModal">تمام</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SBU='https://tqupdxqqtdtfjwlyalcz.supabase.co', SBK='sb_publishable_5JECNnoeK0MWdLEDtqraPg_4YEa16Mm';
+const sb=supabase.createClient(SBU,SBK,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'sb_petstore'}});
+const $=id=>document.getElementById(id);
+const CATS=['الكل','كلاب','قطط','أكل','إكسسوارات','طيور وأسماك'];
+const ST={new:'جديد',preparing:'قيد التجهيز',shipping:'في الطريق',delivered:'تم التسليم',canceled:'ملغي'};
+let products=[], cart=JSON.parse(localStorage.getItem('pet_cart')||'[]'), cat='الكل', q='', user=null, profile=null;
+
+const fmt=n=>(+n).toLocaleString('en-EG')+' ج.م';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  user=session?.user||null;
+  if(user) loadProfile();
+  sb.auth.onAuthStateChange((_e,s)=>{user=s?.user||null; if(user)loadProfile(); else {profile=null;paintAuth();$('ordersBtn').hidden=true;}});
+  paintAuth(); paintChips(); paintCart(); loadProducts();
+}
+async function loadProfile(){
+  const {data}=await sb.from('petstore_profiles').select('*').eq('user_id',user.id).maybeSingle();
+  profile=data; paintAuth(); $('ordersBtn').hidden=false;
+}
+function paintAuth(){
+  $('authLbl').textContent=profile?(profile.display_name||'حسابي'):'دخول';
+}
+function paintChips(){
+  $('chips').innerHTML=CATS.map(c=>`<button class="chip ${c===cat?'on':''}" data-cat="${c}">${c}</button>`).join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.cat;paintChips();paintGrid();});
+}
+async function loadProducts(){
+  const {data,error}=await sb.from('petstore_products').select('*').eq('active',true).order('created_at');
+  if(error){$('grid').innerHTML='<div class="empty">حصلت مشكلة في تحميل المنتجات. حدّث الصفحة.</div>';return}
+  products=data||[]; paintGrid();
+}
+function paintGrid(){
+  const list=products.filter(p=>(cat==='الكل'||p.category===cat)&&(!q||p.name.includes(q)||(p.description||'').includes(q)));
+  if(!list.length){$('grid').innerHTML='<div class="empty">مفيش منتجات مطابقة.</div>';return}
+  $('grid').innerHTML=list.map(p=>`
+    <div class="pcard">
+      <img class="pimg" src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy">
+      <div class="pbody">
+        <span class="ptag">${esc(p.category)}</span>
+        <div class="pname">${esc(p.name)}</div>
+        <div class="pdesc">${esc(p.description)}</div>
+        <div class="prow">
+          <div class="price">${fmt(p.price)} <small>كاش عند الاستلام</small></div>
+          <button class="addbtn" data-add="${p.id}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 002 1.6h8.8a2 2 0 002-1.6L22 7H6"/></svg>
+            أضف
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>addToCart(b.dataset.add));
+}
+function addToCart(id){
+  const it=cart.find(i=>i.id===id);
+  if(it) it.qty++; else {const p=products.find(p=>p.id===id); if(!p)return; cart.push({id,name:p.name,price:+p.price,img:p.image_url,qty:1});}
+  saveCart(); toast('اتضاف للسلة');
+}
+function saveCart(){localStorage.setItem('pet_cart',JSON.stringify(cart));paintCart()}
+function paintCart(){
+  const n=cart.reduce((a,i)=>a+i.qty,0);
+  $('cartCount').hidden=!n; $('cartCount').textContent=n;
+  const tot=cart.reduce((a,i)=>a+i.qty*i.price,0);
+  $('cartTotal').textContent=fmt(tot);
+  $('checkoutBtn').disabled=!cart.length;
+  $('cartBody').innerHTML=cart.length?cart.map(i=>`
+    <div class="citem">
+      <img src="${esc(i.img)}">
+      <div class="cinfo">
+        <div class="cname">${esc(i.name)}</div>
+        <div class="cprice">${fmt(i.price)}</div>
+      </div>
+      <div class="qty">
+        <button data-dec="${i.id}">−</button><span>${i.qty}</span><button data-inc="${i.id}">+</button>
+      </div>
+      <button class="rm" data-rm="${i.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 011-1h6a1 1 0 011 1v2m2 0v14a2 2 0 01-2 2H8a2 2 0 01-2-2V6"/></svg></button>
+    </div>`).join(''):'<div class="empty">السلة فاضية.</div>';
+  document.querySelectorAll('[data-inc]').forEach(b=>b.onclick=()=>{cart.find(i=>i.id===b.dataset.inc).qty++;saveCart()});
+  document.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>{const i=cart.find(x=>x.id===b.dataset.dec);i.qty--;if(i.qty<1)cart=cart.filter(x=>x!==i);saveCart()});
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.id!==b.dataset.rm);saveCart()});
+}
+function openDrawer(){$('drawer').classList.add('open');$('overlay').classList.add('open')}
+function closeDrawer(){$('drawer').classList.remove('open');$('overlay').classList.remove('open')}
+$('cartBtn').onclick=openDrawer; $('closeDrawer').onclick=closeDrawer; $('overlay').onclick=closeDrawer;
+$('search').oninput=e=>{q=e.target.value.trim();paintGrid()};
+
+/* auth */
+let mode='login';
+$('authBtn').onclick=()=>{ if(user){ if(confirm('تسجيل الخروج؟')) sb.auth.signOut(); return } $('authModal').hidden=false; };
+function setMode(m){mode=m;$('tabLogin').classList.toggle('on',m==='login');$('tabSignup').classList.toggle('on',m==='signup');$('nameField').hidden=m==='login';$('authGo').textContent=m==='login'?'دخول':'إنشاء الحساب';$('authErr').hidden=true}
+$('tabLogin').onclick=()=>setMode('login'); $('tabSignup').onclick=()=>setMode('signup');
+$('authGo').onclick=async()=>{
+  const email=$('fEmail').value.trim(),pass=$('fPass').value,name=$('fName').value.trim();
+  $('authErr').hidden=true;
+  if(!email||pass.length<6){$('authErr').textContent='اكتب بريد صحيح وكلمة سر ٦ حروف على الأقل.';$('authErr').hidden=false;return}
+  $('authGo').disabled=true;
+  let r;
+  if(mode==='signup'){
+    if(!name){$('authErr').textContent='اكتب اسمك.';$('authErr').hidden=false;$('authGo').disabled=false;return}
+    r=await sb.auth.signUp({email,password:pass,options:{data:{name}}});
+  } else r=await sb.auth.signInWithPassword({email,password:pass});
+  $('authGo').disabled=false;
+  if(r.error){$('authErr').textContent=r.error.message==='Invalid login credentials'?'البريد أو كلمة السر غلط.':r.error.message;$('authErr').hidden=false;return}
+  $('authModal').hidden=true; toast(mode==='signup'?'اتعمل حسابك، أهلا بيك!':'أهلا بيك تاني!');
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).hidden=true);
+
+/* checkout */
+$('checkoutBtn').onclick=()=>{
+  if(!cart.length)return;
+  if(!user){closeDrawer();$('authModal').hidden=false;toast('سجل دخولك الأول عشان تكمل الطلب');return}
+  closeDrawer();
+  $('coName').value=profile?.display_name||'';
+  $('coTotal').textContent=fmt(cart.reduce((a,i)=>a+i.qty*i.price,0));
+  $('coModal').hidden=false;
+};
+$('coGo').onclick=async()=>{
+  const name=$('coName').value.trim(),phone=$('coPhone').value.trim(),city=$('coCity').value.trim(),addr=$('coAddr').value.trim(),notes=$('coNotes').value.trim();
+  $('coErr').hidden=true;
+  if(!name||!phone||!city||!addr){$('coErr').textContent='املأ الاسم والموبايل والمدينة والعنوان.';$('coErr').hidden=false;return}
+  if(!/^01[0-9]{9}$/.test(phone)){$('coErr').textContent='رقم الموبايل لازم يكون ١١ رقم ويبدأ بـ 01.';$('coErr').hidden=false;return}
+  $('coGo').disabled=true;
+  const total=cart.reduce((a,i)=>a+i.qty*i.price,0);
+  const {data:ord,error}=await sb.from('petstore_orders').insert({user_id:user.id,customer_name:name,phone,address:addr,city,notes,total}).select().single();
+  if(error){$('coErr').textContent='حصلت مشكلة، جرب تاني.';$('coErr').hidden=false;$('coGo').disabled=false;return}
+  const items=cart.map(i=>({order_id:ord.id,product_id:i.id,name:i.name,price:i.price,qty:i.qty}));
+  const {error:e2}=await sb.from('petstore_order_items').insert(items);
+  $('coGo').disabled=false;
+  if(e2){$('coErr').textContent='حصلت مشكلة، جرب تاني.';$('coErr').hidden=false;return}
+  cart=[];saveCart();
+  $('coModal').hidden=true;$('okNum').textContent='#'+ord.id.slice(0,8);$('okModal').hidden=false;
+};
+
+/* my orders */
+$('ordersBtn').onclick=async()=>{
+  $('shopView').hidden=true;$('ordersView').hidden=false;window.scrollTo(0,0);
+  $('ordersList').innerHTML='<div class="empty">بنحمّل طلباتك...</div>';
+  const {data:ords}=await sb.from('petstore_orders').select('*').eq('user_id',user.id).order('created_at',{ascending:false});
+  if(!ords||!ords.length){$('ordersList').innerHTML='<div class="empty">لسه ماعملتش طلبات.</div>';return}
+  const ids=ords.map(o=>o.id);
+  const {data:items}=await sb.from('petstore_order_items').select('*').in('order_id',ids);
+  $('ordersList').innerHTML=ords.map(o=>{
+    const its=(items||[]).filter(i=>i.order_id===o.id);
+    return `<div class="ocard">
+      <div class="orow1">
+        <div><div class="onum">طلب <span dir="ltr">#${o.id.slice(0,8)}</span></div><div class="odate">${new Date(o.created_at).toLocaleString('ar-EG')}</div></div>
+        <span class="status st-${o.status}">${ST[o.status]||o.status}</span>
+      </div>
+      <div class="oitems">${its.map(i=>`${esc(i.name)} × ${i.qty}`).join(' · ')}</div>
+      <div class="ototal">الإجمالي: ${fmt(o.total)}</div>
+    </div>`;
+  }).join('');
+};
+document.querySelector('.logo').onclick=()=>{$('ordersView').hidden=true;$('shopView').hidden=false};
+boot();
+</script>
+</body>
+</html>
