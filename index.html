@@ -192,7 +192,7 @@ svg{pointer-events:none}
 
 <div id="call" class="screen">
  <div id="avatar" style="display:none;position:absolute;left:0;right:0;top:0;bottom:0;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 30%,#1f3a8a,#0d1220 70%)"><div id="cAv"></div><b id="cNm" style="font-size:22px"></b></div>
- <video id="remote" autoplay playsinline></video>
+ <video id="remote" autoplay playsinline></video><button id="tapSnd" class="sec" style="display:none;position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:6">اضغط لتشغيل الصوت</button><div id="noVid" style="display:none;position:absolute;top:110px;left:12px;right:12px;text-align:center;z-index:6;background:#000a;border-radius:12px;padding:8px;font-size:13px">مفيش فيديو واصل لسه... اتأكد إن الكاميرا شغالة عند الطرف التاني أو جرب مكالمة جديدة</div>
  <video id="local" autoplay playsinline muted></video>
  <div id="cstat">...</div>
  <div id="fxBar"></div>
@@ -216,7 +216,7 @@ svg{pointer-events:none}
 <script>
 var PFX='sc3-';
 var $=function(i){return document.getElementById(i)};
-var ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
+var ICE=[{urls:'stun:stun.cloudflare.com:3478'},{urls:'turn:freestun.net:3478',username:'free',credential:'free'},{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
  {urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},
  {urls:'turn:openrelay.metered.ca:443',username:'openrelayproject',credential:'openrelayproject'},
  {urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}];
@@ -431,7 +431,7 @@ function ntfy(n,kind){
  if(location.protocol==='https:'&&location.hostname.indexOf('github.io')>0)body.click=location.origin+'/';
  try{fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify(body)}).catch(function(){})}catch(e){}
 }
-function drawHead(){if(!chatWith)return;$('chAv').innerHTML=avatar(chatWith,40,true);$('chName').textContent=dispName(chatWith);$('chSt').className='st '+state(chatWith);$('chSt').textContent=STL[state(chatWith)]}
+function drawHead(){if(!chatWith)return;$('chAv').innerHTML=avatar(chatWith,40,true);$('chName').textContent=dispName(chatWith)+'  @'+chatWith;$('chSt').className='st '+state(chatWith);$('chSt').textContent=STL[state(chatWith)]}
 function openChat(n){chatWith=n;drawHead();show('chat');drawChat();flushReads(n)}
 function drawChat(){var hs=load('sc_c_'+chatWith,[]),d=$('msgs');d.innerHTML='';
  hs.forEach(function(m){var e=document.createElement('div');e.className='m '+(m.f?'me2':'th');var t=document.createElement('span');t.textContent=m.x;e.appendChild(t);
@@ -490,9 +490,11 @@ function renderNav(){
   nv.innerHTML=tabs.map(function(t){return '<button data-go="'+t[0]+'" class="'+(act===t[0]?'on':'')+'">'+ic(t[1],24)+'<span>'+t[2]+'</span>'+(t[3]?'<i class="bd"></i>':'')+'</button>'}).join('')});
 }
 /* ---------- calls ---------- */
+var lastTier=null;
 function media(){
- var q=Q[eff()];
- return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:audioOnly?false:{facingMode:facing,width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.f,max:q.f}}});
+ var q=Q[eff()];lastTier=eff();
+ var au={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ return navigator.mediaDevices.getUserMedia({audio:au,video:audioOnly?false:{facingMode:facing,width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.f}}}).catch(function(){return navigator.mediaDevices.getUserMedia({audio:au,video:audioOnly?false:true})});
 }
 function autoAdapt(){
  if(!cur||!cur.peerConnection||audioOnly)return;
@@ -511,16 +513,18 @@ function applyQ(){
  cur.peerConnection.getSenders().forEach(function(s){
   if(s.track&&s.track.kind==='video'){
    try{var p=s.getParameters();if(p.encodings&&p.encodings.length){p.encodings[0].maxBitrate=q.br;p.encodings[0].maxFramerate=q.f;p.degradationPreference='balanced';s.setParameters(p).catch(function(){})}}catch(e){}
-   try{s.track.applyConstraints({width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.f,max:q.f}}).catch(function(){})}catch(e){}
+   if(lastTier!==eff()){lastTier=eff();try{s.track.applyConstraints({width:{ideal:q.w},height:{ideal:q.h},frameRate:{ideal:q.f,max:q.f}}).catch(function(){})}catch(e){}}
   }});
 }
 var gotStream=false;
+function vidCheck(){if(!cur||audioOnly)return;var rv=$('remote');var ok=rv.videoWidth>0&&!rv.paused;var ics=cur.peerConnection?cur.peerConnection.iceConnectionState:'';var bad=ics==='failed'||ics==='disconnected'||ics==='checking'||ics==='new';$('noVid').textContent=bad?'الاتصال المباشر بين الجهازين مش راضي يتم (غالبا النت على الموبايل أو الشبكتين مختلفين). المكالمة محتاجة سيرفر TURN مجاني، جرب نفس الواي فاي للاتنين':'مفيش فيديو واصل لسه... اتأكد إن الكاميرا شغالة عند الطرف التاني';$('noVid').style.display=ok?'none':'block';if(!ok){try{rv.play().catch(function(){})}catch(e){}setTimeout(vidCheck,5000)}}
+$('tapSnd').onclick=function(){var rv=$('remote');rv.muted=false;rv.play().catch(function(){});$('tapSnd').style.display='none'};
 function attach(call,who){
  cur=call;gotStream=false;show('call');$('cstat').textContent=dispName(who);
  $('vBtn').style.display=$('fBtn').style.display=$('qSel').style.display=$('fxBtn').style.display=audioOnly?'none':'';$('fxBar').classList.remove('on');$('fiSel').value='none';$('local').style.display=audioOnly?'none':'';
  $('avatar').style.display=audioOnly?'flex':'none';$('cAv').innerHTML=avatar(who,110,false);$('cNm').textContent=dispName(who);
  $('mBtn').innerHTML=ic('mic');$('vBtn').innerHTML=ic('cam');
- call.on('stream',function(rs){gotStream=true;if(curLog&&!curLog.t0)curLog.t0=Date.now();$('remote').srcObject=rs;$('remote').play().catch(function(){});setTimeout(applyQ,500);setTimeout(applyQ,2500);setTimeout(applyQ,6000);clearInterval(statT);statT=setInterval(stats,3000)});
+ call.on('stream',function(rs){gotStream=true;if(curLog&&!curLog.t0)curLog.t0=Date.now();var rv=$('remote');rv.srcObject=rs;rv.muted=true;rv.play().then(function(){rv.muted=false;return rv.play()}).catch(function(){rv.muted=true;rv.play().catch(function(){});$('tapSnd').style.display='block'});setTimeout(vidCheck,8000);setTimeout(applyQ,500);setTimeout(applyQ,2500);setTimeout(applyQ,6000);clearInterval(statT);statT=setInterval(stats,3000)});
  call.on('close',function(){if(!gotStream&&cur===call){endCall(dispName(who)+' مش متاح دلوقتي')}else endCall()});call.on('error',function(){endCall()});
  $('local').srcObject=stream;$('local').className=facing==='environment'?'back':'';$('qSel').value=quality;
 }
@@ -555,7 +559,7 @@ $('accBtn').onclick=function(){
 };
 $('decBtn').onclick=function(){if(incCall){var f0=incCall._from;finishLog('dec');contact(f0,{t:'dec'});incCall.close();incCall=null}go('home')};
 function endCall(note){
- clearInterval(statT);lastT=0;finishLog();stopFilter();
+ clearInterval(statT);lastT=0;finishLog();stopFilter();$('tapSnd').style.display='none';$('noVid').style.display='none';
  if(cur){var c=cur;cur=null;if(!gotStream&&c.peer&&curLog&&curLog.k==='out'&&!curLog.r0)contact(String(c.peer).replace(PFX,''),{t:'cx'});try{c.close()}catch(e){}}
  if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}
  $('remote').srcObject=null;$('local').srcObject=null;if(peer&&me){go('home');if(note)msg(note)}
