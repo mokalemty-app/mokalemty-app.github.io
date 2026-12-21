@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="robots" content="noindex">
+<title>ليكي</title>
+<style>
+  :root{
+    --bg:#050505;
+    --ink:#f4e9e4;
+    --muted:#8d8079;
+    --pink:#e58aa8;
+    --line:rgba(255,255,255,.07);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman","Geeza Pro","Noto Naskh Arabic",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--serif);overflow:hidden;overscroll-behavior:none}
+  ::selection{background:rgba(229,138,168,.25)}
+
+  #scene{position:fixed;inset:0;overflow:hidden;background:var(--bg)}
+
+  #film{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;display:block;background:#050505;
+    transform:scale(1);transition:transform 2s cubic-bezier(.4,0,.2,1),filter 2s ease;
+    will-change:transform;
+  }
+  #scene.held #film{animation:breathe 11s ease-in-out infinite}
+  #scene.letter #film{filter:brightness(.52) saturate(.95)}
+  @keyframes breathe{
+    0%,100%{transform:scale(1.02)}
+    50%{transform:scale(1.045)}
+  }
+
+  #veil{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(120% 80% at 50% 0%,rgba(5,5,5,.10),rgba(5,5,5,.55) 55%,rgba(5,5,5,.82) 100%),
+      linear-gradient(to top,rgba(5,5,5,.94) 0%,rgba(5,5,5,.72) 34%,rgba(5,5,5,.18) 62%,transparent 80%);
+    opacity:0;transition:opacity 2.4s ease;
+  }
+  #scene.letter #veil{opacity:1}
+
+  /* ── the message ─────────────────────────────────────────── */
+  #letter{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:max(9vh,58px) 24px max(9vh,58px);
+    opacity:0;transition:opacity 1.6s ease;
+    pointer-events:none;
+  }
+  #scene.letter #letter{opacity:1}
+  #letterInner{
+    width:100%;max-width:36ch;
+    max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    text-align:right;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+    padding:6px 2px;
+  }
+  #body{margin:0;font-size:clamp(15px,4vw,17.5px);line-height:2.05;letter-spacing:normal;color:#f2e6e0}
+  #body .par{
+    display:block;margin:0 0 1.05em;opacity:0;
+    transform:translateY(10px);
+    transition:opacity 1.5s ease,transform 1.5s cubic-bezier(.2,.7,.3,1),text-shadow 2.2s ease;
+  }
+  #body .par:last-child{margin-bottom:0}
+  #body .par.on{
+    opacity:1;transform:none;
+    text-shadow:0 0 1px rgba(255,246,230,.30),0 0 14px rgba(240,196,134,.20),0 0 38px rgba(214,158,104,.10);
+  }
+  #body .par.now{text-shadow:0 0 2px rgba(255,255,255,.85),0 0 18px rgba(255,236,214,.55),0 0 46px rgba(255,208,146,.28)}
+
+  .rule{width:1px;height:44px;background:linear-gradient(to bottom,transparent,rgba(229,138,168,.45),transparent);margin:22px auto 0}
+  #name{
+    margin:10px 0 0;text-align:center;
+    font-family:"Diwan Thuluth","Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif;
+    font-size:clamp(27px,7.4vw,36px);line-height:1.6;color:#f3dcca;letter-spacing:normal;
+    text-shadow:0 0 26px rgba(240,190,150,.22),0 0 70px rgba(220,150,110,.10);
+    opacity:0;transform:translateY(8px);
+    transition:opacity 2.6s ease,transform 2.6s cubic-bezier(.2,.7,.3,1);
+  }
+  #name.on{opacity:1;transform:none}
+
+  /* ── sound ───────────────────────────────────────────────── */
+  #sound{
+    position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:40;
+    display:inline-flex;align-items:center;gap:9px;
+    padding:13px 19px 13px 14px;border-radius:999px;
+    background:rgba(20,13,13,.88);border:1px solid rgba(255,214,196,.45);
+    -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+    color:#fdf1ea;font-family:var(--serif);font-size:13.5px;letter-spacing:normal;
+    box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 26px rgba(229,138,168,.20);
+    opacity:1;transform:none;pointer-events:auto;
+    transition:opacity .55s ease,transform .55s ease;
+    -webkit-appearance:none;appearance:none;cursor:pointer;
+  }
+  #sound svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;flex:0 0 auto}
+  #sound.pulse{animation:pulse 2.6s ease-in-out infinite}
+  #sound.off{opacity:0;transform:translateY(-8px);pointer-events:none}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+  @media (prefers-reduced-motion:reduce){
+    #scene.held #film{animation:none}
+    #body .par,#name{transition-duration:.01s}
+  }
+</style>
+</head>
+<body>
+
+<section id="scene">
+  <video id="film" src="film2.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+  <div id="veil"></div>
+
+  <button id="sound" type="button" aria-label="اضغط للصوت">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+    <span dir="rtl" lang="ar">اضغط للصوت</span>
+  </button>
+
+  <div id="letter">
+    <div id="letterInner">
+      <p id="body" dir="rtl" lang="ar"></p>
+      <div class="rule"></div>
+      <p id="name" dir="rtl" lang="ar"></p>
+    </div>
+  </div>
+</section>
+
+<audio id="song" src="music.mp3" loop preload="auto"></audio>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   THE WORDS — the message, then her name.
+   ══════════════════════════════════════════════════════════════ */
+const TEXT = {
+  message: "أول ما شوفتك حسّيت إني في أمان.\n\nوأنا قاعد معاكي بنتفرج على سبايدر مان، كنت مبسوط لدرجة إني كنت بتمنى الوقت ما يخلصش. نفسي نقعد وقت أكتر، وخلاص.\n\nأنا ببصّ عليكي كإنك بنتي الصغيرة اللي لازم أطمن عليها. عايز أشوفك دايمًا بخير، ودايمًا مبسوطة، ومش عايز حاجة أكتر من كده.\n\nاللي عملته ده حاجة صغيرة، بس حبيت أقولك اللي جوايا في اللحظة دي وأردّهولك.\n\nربنا يديكي الصحة، ويخليكي مبسوطة طول حياتك.",
+  name: "نور"
+};
+/* ══════════════════════════════════════════════════════════════ */
+
+(function(){
+  const $ = s => document.querySelector(s);
+  const scene = $('#scene'), film = $('#film'), bodyEl = $('#body'),
+        nameEl = $('#name'), song = $('#song'), soundBtn = $('#sound'),
+        inner = $('#letterInner');
+
+  /* ── the message, one paragraph at a time ─────────────────── */
+  const paras = String(TEXT.message || "").split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+  const parEls = [];
+  paras.forEach(p => {
+    const el = document.createElement('span');
+    el.className = 'par';
+    el.setAttribute('dir', 'rtl');
+    el.textContent = p;
+    bodyEl.appendChild(el);
+    parEls.push(el);
+  });
+  nameEl.textContent = TEXT.name || "";
+
+  /* ── sound ────────────────────────────────────────────────── */
+  const BED = 0.07;
+  let audioOn = false, audioTried = false;
+
+  function hidePill(){ soundBtn.classList.add('off'); soundBtn.classList.remove('pulse'); }
+  function showPill(){ soundBtn.classList.remove('off'); soundBtn.classList.add('pulse'); }
+
+  function startMusic(){
+    try{
+      song.volume = BED;
+      const p = song.play();
+      if(p && p.then) p.then(()=>{ audioOn = true; hidePill(); })
+                     .catch(()=>{ audioOn = false; showPill(); });
+      audioTried = true;
+    }catch(_){ showPill(); }
+  }
+  function wake(){
+    try{ const p = song.play(); song.pause(); song.currentTime = 0; if(p && p.catch) p.catch(()=>{}); }catch(_){}
+    if(!audioTried || !audioOn) startMusic();
+    window.removeEventListener('pointerdown', wake, true);
+    window.removeEventListener('touchstart', wake, true);
+    window.removeEventListener('keydown', wake, true);
+  }
+  window.addEventListener('pointerdown', wake, true);
+  window.addEventListener('touchstart', wake, {capture:true, passive:true});
+  window.addEventListener('keydown', wake, true);
+  soundBtn.addEventListener('click', e => { e.stopPropagation(); startMusic(); });
+
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden) song.pause();
+    else if(audioOn) song.play().catch(()=>{});
+  });
+
+  /* ── the letter: each paragraph when the one before it is read ── */
+  let letterStarted = false, timers = [];
+
+  function revealLetter(){
+    if(letterStarted) return;
+    letterStarted = true;
+    scene.classList.add('letter');
+    let at = 700;
+    parEls.forEach((el, i) => {
+      const chars = (el.textContent || "").length;
+      timers.push(setTimeout(() => {
+        el.classList.add('on', 'now');
+        timers.push(setTimeout(() => el.classList.remove('now'), 2200));
+      }, at));
+      at += 950 + chars * 26;          // longer paragraphs get longer to land
+    });
+    timers.push(setTimeout(() => {
+      nameEl.classList.add('on');
+      inner.scrollTo({ top: inner.scrollHeight, behavior: 'smooth' });
+    }, at + 600));
+  }
+
+  function hold(){
+    scene.classList.add('held');
+    setTimeout(revealLetter, 1500);
+  }
+
+  /* ── go ───────────────────────────────────────────────────── */
+  let begun = false;
+  function begin(){
+    if(begun) return;
+    begun = true;
+    try{ film.currentTime = 0; }catch(_){}
+    const p = film.play();
+    if(p && p.catch) p.catch(()=>{ hold(); });
+    startMusic();
+    /* however the film behaves, the message arrives when it is due */
+    const d = film.duration;
+    if(isFinite(d) && d > 1) setTimeout(()=>{ if(!letterStarted) hold(); }, d * 1000 + 900);
+  }
+
+  film.addEventListener('ended', hold);
+  film.addEventListener('error', hold);
+  film.addEventListener('timeupdate', () => {
+    if(film.duration && film.currentTime >= film.duration - 0.12) hold();
+  });
+  film.addEventListener('loadeddata', () => {
+    if(!begun) begin();
+    setTimeout(() => { if(!letterStarted && film.ended) hold(); }, 200);
+  });
+
+  if(film.readyState >= 2) begin();
+  else {
+    let once = false;
+    const go = () => { if(once) return; once = true; begin(); };
+    film.addEventListener('loadeddata', go, {once:true});
+    setTimeout(go, 1200);
+  }
+
+  /* if the film cannot play at all, the message still arrives */
+  setTimeout(() => { if(!letterStarted && (film.paused || film.ended)) hold(); }, 22000);
+})();
+</script>
+</body>
+</html>
