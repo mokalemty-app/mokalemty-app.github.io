@@ -344,7 +344,7 @@
 
 <section id="scene">
   <div id="stage">
-    <video id="film" src="film2.mp4" poster="poster.jpg" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>
+    <video id="film" src="film2.mp4" poster="poster.jpg" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
     <button id="sound" type="button" aria-label="اضغط للصوت">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <span dir="rtl" lang="ar">اضغط للصوت</span>
@@ -921,7 +921,7 @@ const TEXT = {
     stopClip();
     try{ film.currentTime=0; }catch(_){}
     try{ song.currentTime=0; }catch(_){}
-    filmStart();
+    const p=film.play(); if(p&&p.catch) p.catch(()=>{});
     frame();
     syncSound();
   }
@@ -1038,33 +1038,10 @@ const TEXT = {
   film.addEventListener('loadeddata',()=>{
     if(isFinite(film.duration) && film.duration>1) FILM_END=film.duration+0.35;
   },{once:true});
-  /* iOS only autoplays a video that is muted and playsinline, and it can still
-     refuse the first programmatic play() until a gesture. The old code called
-     play() once, swallowed the rejection, and retried on two timers - so one
-     refusal left the flower frozen on its poster for the whole intro.
-     Now every attempt re-asserts the flags, and a tap anywhere starts it. */
-  function filmStart(){
-    try{
-      film.muted = true; film.defaultMuted = true; film.playsInline = true;
-      film.setAttribute('muted',''); film.setAttribute('playsinline','');
-      film.setAttribute('webkit-playsinline','');
-      if(!running || document.hidden || envShown) return;
-      if(film.paused){
-        if(film.readyState === 0){ try{ film.load(); }catch(_){} }
-        const p = film.play(); if(p && p.catch) p.catch(()=>{});
-      }
-    }catch(_){}
-  }
-  ['loadedmetadata','loadeddata','canplay','canplaythrough','playing','stalled','waiting','suspend']
-    .forEach(ev=>film.addEventListener(ev,()=>{ if(film.paused) filmStart(); }));
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) filmStart(); });
-  window.addEventListener('pageshow',()=>filmStart());
-  window.addEventListener('focus',()=>filmStart());
-  [0,120,400,900,1600,2600,4000,6000,9000].forEach(ms=>setTimeout(filmStart,ms));
-  window.addEventListener('pointerdown',filmStart,true);
-  window.addEventListener('touchstart',filmStart,{capture:true,passive:true});
-  window.addEventListener('click',filmStart,true);
-  window.addEventListener('keydown',filmStart,true);
+  const nudge=()=>{ try{ if(running && film.paused && !document.hidden) film.play().catch(()=>{}); }catch(_){} };
+  film.addEventListener('canplay',nudge);
+  setTimeout(nudge,900);
+  setTimeout(nudge,2200);
   window.addEventListener('resize',()=>{});
 })();
 </script>
