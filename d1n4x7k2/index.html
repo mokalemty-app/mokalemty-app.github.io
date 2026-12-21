@@ -338,6 +338,10 @@
     #code{font-size:clamp(9px,1.05vw,13px);padding:18px 22px}
     #paper{width:min(84vw,520px)}
   }
+  #tapstart{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(5,5,5,.55)}
+  #tapstart.on{display:grid}
+  #tapstart .btn{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:999px;border:1px solid rgba(229,138,168,.45);background:rgba(20,16,18,.88);color:#f3dcca;font-size:clamp(15px,4vw,17px);font-weight:600;line-height:1.5;letter-spacing:normal;font-family:"Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif}
+  #tapstart .tri{width:0;height:0;border-left:14px solid #e58aa8;border-top:9px solid transparent;border-bottom:9px solid transparent;display:block}
 </style>
 </head>
 <body>
@@ -345,6 +349,7 @@
 <section id="scene">
   <div id="stage">
     <video id="film" src="film2.mp4" poster="poster.jpg" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>
+    <div id="tapstart" dir="rtl" lang="ar"><div class="btn"><span class="tri"></span><span>اضغط لتشغيل الوردة</span></div></div>
     <button id="sound" type="button" aria-label="اضغط للصوت">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <span dir="rtl" lang="ar">اضغط للصوت</span>
@@ -1089,6 +1094,24 @@ const TEXT = {
     addEventListener('resize',reveal);
     setInterval(reveal,700);
   })();
+  /* Some iOS browsers - the in-app ones especially - refuse every play() until
+     the page has been tapped. When that happens the film sits on its poster and
+     the page looks dead. So: if the film is not moving a moment after load, put
+     a plain tap target over it; that tap starts the film and unlocks the sound
+     in the same gesture. */
+  const tapStart=document.getElementById('tapstart');
+  function hideTapStart(){ if(tapStart) tapStart.classList.remove('on'); }
+  function showTapStart(){ try{ if(tapStart && running && film.paused && !envShown) tapStart.classList.add('on'); }catch(_){} }
+  film.addEventListener('playing',hideTapStart);
+  setTimeout(showTapStart,1300);
+  setTimeout(showTapStart,2600);
+  if(tapStart) tapStart.addEventListener('click',e=>{
+    e.stopPropagation();
+    hideTapStart();
+    try{ syncSound(); }catch(_){}
+    filmStart();
+    setTimeout(()=>{ filmStart(); if(!film.paused) hideTapStart(); },260);
+  });
   window.addEventListener('resize',()=>{});
 })();
 </script>
