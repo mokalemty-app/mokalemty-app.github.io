@@ -706,6 +706,7 @@ const TEXT = {
   const voice = new Audio();
   voice.preload = 'auto';
   voice.volume = 1;
+  voice.addEventListener('ended', ()=>{ clearInterval(liftWatch); if(!song.paused) bedTo(BED); });
   let voiceSrc = AUDIO.moments[0] || '';
   if(voiceSrc) voice.src = voiceSrc;
   let currentClip = '';
@@ -721,12 +722,16 @@ const TEXT = {
     }catch(_){}
     const p = voice.play();
     ensureMusic();                      // the bed keeps running under his voice
+    bedTo(BED_UNDER);
+    watchLift();
     if(p && p.then) p.then(()=>{ hidePill(); })
                    .catch(()=>{ showArm(); });
   }
   function stopClip(){
     currentClip = '';
+    clearInterval(liftWatch);
     try{ voice.pause(); voice.currentTime = 0; }catch(_){}
+    if(!song.paused) bedTo(BED);
   }
   function showArm(){
     soundBtn.classList.remove('off');
@@ -746,7 +751,7 @@ const TEXT = {
         if(i >= 0) startClip(AUDIO.moments[i]);
       } else if(e.target.id==='close'){
         startClip(AUDIO.closing);
-        try{ song.volume=0.13; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+        try{ song.volume=BED; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
       }
       io.unobserve(e.target);
     });
@@ -846,7 +851,7 @@ const TEXT = {
       lockScroll(false);
       tapArmed=true;
       hint.classList.add('on');                           // the moments begin here
-      try{ song.volume=0.15; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+      try{ song.volume=BED; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
     }, 1450);
   }
 
@@ -926,10 +931,36 @@ const TEXT = {
     });
   }
   let audioOn=false, audioTried=false;
+  const BED = 0.18;          // the tulip music between beats
+  const BED_UNDER = 0.05;    // and under his voice: low, never gone
+  let bedTimer = 0;
+
+  function bedTo(target, ms){
+    clearInterval(bedTimer);
+    const steps = 8;
+    const step = Math.max(0.004, Math.abs(song.volume - target) / steps);
+    bedTimer = setInterval(()=>{
+      const v = song.volume;
+      if(Math.abs(v - target) <= step){ song.volume = target; clearInterval(bedTimer); }
+      else song.volume = v + (target > v ? step : -step);
+    }, Math.max(30, Math.round((ms || 360) / steps)));
+  }
+
+  let liftWatch = 0;
+  function watchLift(){
+    clearInterval(liftWatch);
+    liftWatch = setInterval(()=>{
+      if(voice.paused || voice.ended){    // the beat is over
+        clearInterval(liftWatch);
+        if(!song.paused) bedTo(BED);      // the bed comes back up
+      }
+    }, 400);
+  }
+
   function ensureMusic(){
     try{
       if(song.paused){
-        song.volume = 0.15;
+        if(song.volume < BED_UNDER) song.volume = BED_UNDER;
         const p = song.play();
         if(p && p.catch) p.catch(()=>{});
       }
@@ -938,7 +969,7 @@ const TEXT = {
   function syncSound(){
     const e=(performance.now()-t0)/1000;
     try{ if(Math.abs(song.currentTime-e)>0.35 && e<15) song.currentTime=Math.min(e,15.01); }catch(_){}
-    song.volume=0.15;
+    song.volume=BED;
     const p=song.play();
     if(p&&p.then) p.then(()=>{ audioOn=true; hidePill(); })
                    .catch(()=>{ audioOn=false; showArm(); });
