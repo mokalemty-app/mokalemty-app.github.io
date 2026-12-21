@@ -146,7 +146,7 @@
   }
   #scene.open .env-seal{opacity:0;transform:scale(.55)}
   #envHint{
-    font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#eccfae;
+    font-family:var(--serif);font-size:13.5px;letter-spacing:normal;color:#eccfae;
     text-shadow:0 0 22px rgba(236,200,160,.35);
     animation:hintPulse 2.6s ease-in-out infinite;
     transition:opacity .3s ease;
@@ -188,11 +188,11 @@
   #poemText{
     margin:0;max-width:34ch;
     font-size:clamp(15px,4.4vw,20px);
-    line-height:1.75;letter-spacing:.005em;
+    line-height:1.75;letter-spacing:normal;
     color:#f6ece7;white-space:pre-line;
     text-wrap:balance;
   }
-  #poemText{font-size:clamp(13.5px,3.9vw,17px);line-height:2.05;letter-spacing:.01em}
+  #poemText{font-size:clamp(13.5px,3.9vw,17px);line-height:2.05;letter-spacing:normal}
   #poemText .pline{display:block}
   #poemText .w{display:inline-block;opacity:0}
   #poemText .w.on{animation:lit 1.25s cubic-bezier(.3,.7,.3,1) forwards}
@@ -225,7 +225,7 @@
   .ghost svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.4}
 
   #sound{
-    position:absolute;top:max(14px,env(safe-area-inset-top));right:14px;z-index:9;
+    position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:40;
     display:inline-flex;align-items:center;gap:9px;
     padding:12px 17px 12px 13px;border-radius:999px;
     background:rgba(16,11,11,.66);border:1px solid rgba(255,255,255,.17);
@@ -243,7 +243,7 @@
 
   #scrollHint{
     position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
-    font-family:var(--serif);font-size:clamp(16px,4.6vw,19px);letter-spacing:.02em;
+    font-family:var(--serif);font-size:clamp(16px,4.6vw,19px);letter-spacing:normal;
     color:#dcc7ba;text-shadow:0 0 20px rgba(0,0,0,.85),0 0 44px rgba(0,0,0,.6);
     opacity:0;transition:opacity 1.2s ease;pointer-events:none;white-space:nowrap;
   }
@@ -298,12 +298,12 @@
     transition:opacity 1.4s ease,transform 1.4s cubic-bezier(.2,.7,.3,1);
   }
   #close.in{opacity:1;transform:none}
-  #closeText{margin:0;max-width:34ch;font-size:clamp(15.5px,4.1vw,18px);line-height:2.05;color:#f2e6e0;white-space:pre-line;text-align:right;letter-spacing:.005em}
+  #closeText{margin:0;max-width:34ch;font-size:clamp(15.5px,4.1vw,18px);line-height:2.05;color:#f2e6e0;white-space:pre-line;text-align:right;letter-spacing:normal}
   #closeText.ph{color:#5e5652;font-style:italic;font-size:15px}
   .rule{width:1px;height:52px;background:linear-gradient(to bottom,transparent,rgba(229,138,168,.4),transparent)}
   #nameText{
     margin:6px 0 0;font-family:"Diwan Thuluth","Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif;
-    font-size:clamp(27px,7.4vw,36px);line-height:1.6;color:#f3dcca;letter-spacing:.05em;
+    font-size:clamp(27px,7.4vw,36px);line-height:1.6;color:#f3dcca;letter-spacing:normal;
     text-shadow:0 0 26px rgba(240,190,150,.22),0 0 70px rgba(220,150,110,.10);
     opacity:0;transform:translateY(8px);
     transition:opacity 2.6s ease 1.5s,transform 2.6s cubic-bezier(.2,.7,.3,1) 1.5s;
@@ -314,6 +314,14 @@
     #scene.resting #film{animation:none}
     .moment,#close{transition-duration:.01s}
   }
+  /* Arabic never sits in the mono face and never carries tracking:
+     letter-spacing splits the joins and the word reads broken. */
+  [dir="rtl"],.line{
+    font-family:var(--serif);
+    letter-spacing:normal;
+    text-transform:none;
+  }
+
   /* wider screens: film left, code right */
   @media (min-aspect-ratio:1/1){
     #scene{flex-direction:row}
@@ -667,9 +675,6 @@ const TEXT = {
       const p=document.createElement('p');
       p.className='line'+(m.src?'':' ph'); p.setAttribute('dir','auto'); p.textContent=m.line||"";
       sec.appendChild(box); sec.appendChild(p);
-      const au = new Audio(AUDIO.moments[idx] || "");
-      au.preload = 'auto';
-      sec._au = au;
       momentsEl.appendChild(sec);
     });
 
@@ -680,25 +685,49 @@ const TEXT = {
     nt.textContent = TEXT.name||"";
   })();
 
-  const momentAudios = Array.prototype.map.call(document.querySelectorAll('.moment'), el => el._au);
-  function stopAllMoments(except){
-    momentAudios.forEach(a=>{ if(a && a!==except){ try{ a.pause(); a.currentTime=0; }catch(_){} } });
+  const momentEls = Array.prototype.slice.call(document.querySelectorAll('.moment'));
+
+  /* One voice element carries every clip of his. A phone unlocks one media
+     element per gesture, so this is the one the first tap arms; the poem
+     recitation is the other. Nothing here is ever quietened. */
+  const voice = new Audio();
+  voice.preload = 'auto';
+  voice.volume = 1;
+  let voiceSrc = AUDIO.moments[0] || '';
+  if(voiceSrc) voice.src = voiceSrc;
+  let currentClip = '';
+
+  function startClip(src, force){
+    if(!src) return;
+    if(src === currentClip && !force) return;
+    currentClip = src;
+    try{
+      if(src !== voiceSrc){ voiceSrc = src; voice.src = src; }
+      voice.currentTime = 0;
+    }catch(_){}
+    const p = voice.play();
+    if(p && p.then) p.then(()=>{ soundBtn.classList.remove('show','pulse'); })
+                   .catch(()=>{ showArm(); });
   }
-  const closeAudio = new Audio(AUDIO.closing);
-  closeAudio.preload='auto';
+  function stopClip(){
+    currentClip = '';
+    try{ voice.pause(); voice.currentTime = 0; }catch(_){}
+  }
+  function showArm(){
+    soundBtn.classList.add('show','pulse');
+    soundBtn.style.pointerEvents = 'auto';
+  }
 
   const io=new IntersectionObserver(es=>{
     es.forEach(e=>{
       if(!e.isIntersecting) return;
       e.target.classList.add('in');
       if(e.target.classList.contains('moment')){
-        const a=e.target._au;
-        if(a){ stopAllMoments(a); try{ a.currentTime=0; }catch(_){} a.play().catch(()=>{}); }
+        const i = momentEls.indexOf(e.target);
+        if(i >= 0) startClip(AUDIO.moments[i]);
       } else if(e.target.id==='close'){
-        stopAllMoments(null);
-        try{ closeAudio.currentTime=0; }catch(_){}
-        closeAudio.play().catch(()=>{});
-        try{ song.volume=0.13; song.play().catch(()=>{}); }catch(_){}
+        startClip(AUDIO.closing);
+        try{ song.volume=0.13; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
       }
       io.unobserve(e.target);
     });
@@ -797,7 +826,6 @@ const TEXT = {
 
   /* ── tap a beat forward, alongside the scroll ────────────── */
   let tapArmed=false;
-  const momentEls = Array.prototype.slice.call(document.querySelectorAll('.moment'));
 
   function activeMoment(){
     let best=-1, bestD=Infinity;
@@ -820,11 +848,15 @@ const TEXT = {
     const mTop = momentsEl.getBoundingClientRect().top;
     const cTop = closeEl.getBoundingClientRect().top;
     if(cTop < innerHeight*0.6) return;            // the letter has the floor
-    if(mTop > innerHeight*0.55){ glide(momentEls[0]||momentsEl,'start'); return; }
+    if(mTop > innerHeight*0.55){
+      if(momentEls[0]) startClip(AUDIO.moments[0]);
+      glide(momentEls[0]||momentsEl,'start');
+      return;
+    }
     const i = activeMoment();
     const next = momentEls[i+1];
-    if(next) glide(next,'center');
-    else glide(closeEl,'start');
+    if(next){ startClip(AUDIO.moments[i+1]); glide(next,'center'); }
+    else { startClip(AUDIO.closing); glide(closeEl,'start'); }
   }, false);
 
   function lockScroll(on){
@@ -844,7 +876,7 @@ const TEXT = {
     lit=0; words.forEach(w=>w.classList.remove('on'));
     tools.classList.remove('on'); hint.classList.remove('on');
     try{ poemAudio.pause(); poemAudio.currentTime=0; }catch(_){}
-    stopAllMoments(null); try{ closeAudio.pause(); closeAudio.currentTime=0; }catch(_){}
+    stopClip();
     try{ film.currentTime=0; }catch(_){}
     try{ song.currentTime=0; }catch(_){}
     const p=film.play(); if(p&&p.catch) p.catch(()=>{});
@@ -858,14 +890,12 @@ const TEXT = {
   poemAudio.addEventListener('ended',()=>{ if(verseStarted) finishVerse(); });
 
   function armAll(){
-    [poemAudio, closeAudio].concat(momentAudios).forEach(a=>{
+    [poemAudio, voice].forEach(a=>{
       if(!a) return;
       try{
-        const pr=a.play();
-        if(pr&&pr.then) pr.then(()=>{
-          if(a===poemAudio && verseStarted) return;
-          a.pause(); a.currentTime=0;
-        }).catch(()=>{});
+        const pr = a.play();
+        a.pause(); a.currentTime = 0;
+        if(pr && pr.catch) pr.catch(()=>{});
       }catch(_){}
     });
   }
@@ -889,7 +919,11 @@ const TEXT = {
   window.addEventListener('pointerdown',wake,true);
   window.addEventListener('touchstart',wake,{capture:true,passive:true});
   window.addEventListener('keydown',wake,true);
-  soundBtn.addEventListener('click',e=>{ e.stopPropagation(); syncSound(); });
+  soundBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    syncSound();
+    startClip(currentClip || AUDIO.moments[0], true);
+  });
   envelope.addEventListener('click',e=>{ e.stopPropagation(); openEnvelope(); });
 
   againBtn.addEventListener('click',e=>{ e.stopPropagation(); start(); });
