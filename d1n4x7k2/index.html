@@ -1065,6 +1065,30 @@ const TEXT = {
   window.addEventListener('touchstart',filmStart,{capture:true,passive:true});
   window.addEventListener('click',filmStart,true);
   window.addEventListener('keydown',filmStart,true);
+  /* the name comes up on its own: the letter section gets its class and the
+     name is forced visible as soon as the end of the page is reached - by
+     scroll, by a tap, or on a timer. Nothing here waits on the film. */
+  (function(){
+    const nm=document.getElementById('nameText'), cl=document.getElementById('close');
+    if(!nm || !cl) return;
+    let shown=false;
+    function reveal(){
+      if(shown) return;
+      const atEnd = (scrollY + innerHeight) >= (document.body.scrollHeight - 48);
+      const r = cl.getBoundingClientRect();
+      const inSight = r.top < innerHeight*0.9;
+      if(!atEnd && !inSight) return;
+      shown=true;
+      cl.classList.add('in');
+      nm.style.transitionDelay='0.6s';
+      nm.style.opacity='1';
+      nm.style.transform='none';
+    }
+    addEventListener('scroll',reveal,{passive:true});
+    addEventListener('touchend',reveal,{passive:true});
+    addEventListener('resize',reveal);
+    setInterval(reveal,700);
+  })();
   window.addEventListener('resize',()=>{});
 })();
 </script>
