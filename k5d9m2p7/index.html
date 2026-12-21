@@ -344,7 +344,7 @@
 
 <section id="scene">
   <div id="stage">
-    <video id="film" src="film2.mp4" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
+    <video id="film" src="film2.mp4" poster="poster.jpg" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video>
     <button id="sound" type="button" aria-label="اضغط للصوت">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <span dir="rtl" lang="ar">اضغط للصوت</span>
@@ -1032,9 +1032,16 @@ const TEXT = {
     if(document.hidden) return;
   }
   film.addEventListener('ended',()=>{ showEnvelope(); });
-  if(film.readyState>=2) boot();
-  else { let once=false; const go=()=>{ if(once) return; once=true; boot(); };
-           film.addEventListener('loadeddata',go,{once:true}); setTimeout(go,1200); }
+  /* paint at once: the poster still holds while the first bytes land, and
+     the film starts the moment it can play instead of waiting on a full buffer */
+  boot();
+  film.addEventListener('loadeddata',()=>{
+    if(isFinite(film.duration) && film.duration>1) FILM_END=film.duration+0.35;
+  },{once:true});
+  const nudge=()=>{ try{ if(running && film.paused && !document.hidden) film.play().catch(()=>{}); }catch(_){} };
+  film.addEventListener('canplay',nudge);
+  setTimeout(nudge,900);
+  setTimeout(nudge,2200);
   window.addEventListener('resize',()=>{});
 })();
 </script>
