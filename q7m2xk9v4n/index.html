@@ -28,7 +28,8 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
   html{-webkit-text-size-adjust:100%}
-  body{font-family:var(--serif);overflow-x:hidden}
+  body{font-family:var(--serif);overflow-x:hidden;overscroll-behavior-y:none}
+  html.lock,body.lock{overflow:hidden;height:100%}
   ::selection{background:rgba(229,138,168,.25)}
 
   /* ── act one ─────────────────────────────────────────────── */
@@ -41,7 +42,7 @@
   #film{
     position:absolute;inset:0;width:100%;height:100%;
     object-fit:contain;display:block;background:#050505;
-    transform:scale(1);transition:transform 1.4s cubic-bezier(.4,0,.2,1);
+    transform:scale(1);transition:transform 1.4s cubic-bezier(.4,0,.2,1),filter 1.3s ease;
     will-change:transform;
   }
   #scene.resting #film{animation:breathe 9s ease-in-out infinite}
@@ -54,13 +55,8 @@
     transition:height 1.4s cubic-bezier(.4,0,.2,1);
     overflow:hidden;
   }
-  #scene.final #bottom{
-    position:absolute;inset:0;height:100%;z-index:3;pointer-events:none;
-    background:linear-gradient(to top,#050505 0%,rgba(5,5,5,.955) 26%,
-      rgba(5,5,5,.72) 46%,rgba(5,5,5,.18) 62%,transparent 74%);
-  }
-  #scene.final #poem{justify-content:flex-end;padding-bottom:max(6.5vh,38px);pointer-events:auto}
-  #scene.final #poemTools{pointer-events:auto}
+  #scene.final #bottom{height:0}
+  #scene.paperup #film{animation:none;transform:scale(.945);filter:brightness(.44) blur(1.6px)}
 
   /* code panel */
   #code{
@@ -90,16 +86,105 @@
          background:rgba(229,138,168,.75);animation:blink 1.05s steps(1) infinite}
   @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
 
-  /* poem */
-  #poem{
-    position:absolute;inset:0;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:22px;padding:8px 26px 6px;
-    opacity:0;transform:translateY(6px);pointer-events:none;
-    transition:opacity 1s ease .15s,transform 1s ease .15s;
-    text-align:center;
+  /* ── act two: the envelope, and the sheet inside it ──────── */
+  #veil{
+    position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:radial-gradient(85% 65% at 50% 42%,rgba(5,5,5,.50),rgba(5,5,5,.88));
+    opacity:0;transition:opacity 1.3s ease;
   }
-  #scene.final #poem{opacity:1;transform:none}
+  #scene.paperup #veil{opacity:1}
+
+  #envelopeLayer{
+    position:absolute;inset:0;z-index:5;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;
+    transition:opacity 1.2s ease;
+  }
+  #scene.envshow #envelopeLayer{opacity:1;pointer-events:auto}
+  #scene.open #envelopeLayer{opacity:0;pointer-events:none;transition:opacity .8s ease .5s}
+  #scene.envgone #envelopeLayer{opacity:0;pointer-events:none;transition:opacity .9s ease}
+  .envbox{display:flex;flex-direction:column;align-items:center;gap:22px}
+
+  #envelope{
+    -webkit-appearance:none;appearance:none;background:none;border:0;padding:0;
+    position:relative;display:block;
+    width:min(56vw,224px);aspect-ratio:1.48;
+    cursor:pointer;
+    transform:translateY(12px) scale(.96);
+    transition:transform 1s cubic-bezier(.2,.7,.3,1);
+    filter:drop-shadow(0 26px 46px rgba(0,0,0,.62));
+  }
+  #scene.envshow #envelope{transform:none}
+  #envelope:focus-visible{outline:1px solid rgba(255,226,200,.5);outline-offset:10px}
+  .env-body{
+    position:absolute;inset:0;border-radius:3px;
+    background:linear-gradient(165deg,#2c1e1a,#1a110f 62%,#140d0c);
+    border:1px solid rgba(255,228,202,.17);
+    box-shadow:inset 0 1px 0 rgba(255,236,214,.07),inset 0 -18px 30px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .env-body:before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .6px),rgba(255,228,202,.09) 50%,transparent calc(50% + .6px)),
+      linear-gradient(to bottom left,transparent calc(50% - .6px),rgba(255,228,202,.09) 50%,transparent calc(50% + .6px));
+  }
+  .env-flap{
+    position:absolute;left:-1px;right:-1px;top:-1px;height:56%;z-index:2;
+    background:linear-gradient(180deg,#3b2721,#241714);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:50% 0;
+    transition:transform .8s cubic-bezier(.55,0,.25,1),opacity .25s ease;
+  }
+  #scene.open .env-flap{transform:rotateX(-176deg);opacity:0}
+  .env-seal{
+    position:absolute;left:50%;top:56%;z-index:3;
+    width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#f0a2bd,#a34a64 62%,#622436);
+    box-shadow:0 0 20px rgba(229,138,168,.4),inset 0 -2px 5px rgba(0,0,0,.45);
+    transition:opacity .45s ease,transform .6s cubic-bezier(.3,.7,.3,1);
+  }
+  #scene.open .env-seal{opacity:0;transform:scale(.55)}
+  #envHint{
+    font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:#eccfae;
+    text-shadow:0 0 22px rgba(236,200,160,.35);
+    animation:hintPulse 2.6s ease-in-out infinite;
+    transition:opacity .3s ease;
+  }
+  @keyframes hintPulse{0%,100%{opacity:.42}50%{opacity:1}}
+  #scene.open #envHint{opacity:0;animation:none}
+
+  #paperLayer{
+    position:absolute;inset:0;z-index:6;
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;pointer-events:none;
+    perspective:1000px;
+  }
+  #scene.paperup #paperLayer{pointer-events:auto}
+  #paper{
+    position:relative;text-align:center;
+    width:min(92vw,468px);max-height:88%;
+    padding:30px 22px 24px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow:auto;-webkit-overflow-scrolling:touch;
+    background:
+      radial-gradient(120% 70% at 50% 0%,rgba(255,206,150,.06),transparent 64%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.010) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.008) 0 1px,transparent 1px 4px),
+      linear-gradient(176deg,#1c1412,#130e0d 58%,#0e0a09);
+    border:1px solid rgba(255,232,206,.17);
+    border-radius:2px;
+    box-shadow:0 44px 96px rgba(0,0,0,.82),0 0 0 1px rgba(0,0,0,.5),0 0 100px rgba(229,138,168,.055);
+    transform:translateY(4%) rotateX(26deg) scale(.2);
+    opacity:0;
+    transition:transform 1.15s cubic-bezier(.22,.78,.24,1),opacity .45s ease;
+  }
+  #paper:before{
+    content:"";position:absolute;inset:9px;border:1px solid rgba(255,232,206,.06);
+    border-radius:1px;pointer-events:none;
+  }
+  #scene.paperup #paper{transform:none;opacity:1}
+
   #poemText{
     margin:0;max-width:34ch;
     font-size:clamp(15px,4.4vw,20px);
@@ -109,7 +194,8 @@
   }
   #poemText{font-size:clamp(13.5px,3.9vw,17px);line-height:2.05;letter-spacing:.01em}
   #poemText .pline{display:block}
-  #poemText .w{display:inline-block;opacity:0;animation:lit 1.25s cubic-bezier(.3,.7,.3,1) forwards}
+  #poemText .w{display:inline-block;opacity:0}
+  #poemText .w.on{animation:lit 1.25s cubic-bezier(.3,.7,.3,1) forwards}
   @keyframes lit{
     0%{opacity:0;color:#fff;
        text-shadow:0 0 2px rgba(255,255,255,.9),0 0 20px rgba(255,255,255,.72),0 0 54px rgba(255,236,214,.42)}
@@ -121,8 +207,12 @@
   @media (prefers-reduced-motion:reduce){
     #poemText .w{animation-duration:.01s}
   }
-  #poemTools{display:flex;align-items:center;gap:18px;opacity:0;transition:opacity 1.2s ease}
-  #poemTools.on{opacity:1}
+  #poemTools{
+    position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:7;
+    display:flex;align-items:center;gap:18px;
+    opacity:0;pointer-events:none;transition:opacity 1.2s ease;
+  }
+  #scene.envgone #poemTools{opacity:1;pointer-events:auto}
 
   .ghost{
     -webkit-appearance:none;appearance:none;background:none;border:0;
@@ -148,26 +238,33 @@
   #sound svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;flex:0 0 auto}
   #sound.show{opacity:1;transform:none;pointer-events:auto}
   #sound.pulse{animation:pulse 2.8s ease-in-out infinite}
+  #scene.envshow #sound,#scene.open #sound,#scene.envgone #sound{opacity:0;pointer-events:none}
   @keyframes pulse{0%,100%{opacity:.45}50%{opacity:.9}}
 
   #scrollHint{
-    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);
-    font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;
-    color:#5f5753;opacity:0;transition:opacity 1.2s ease;pointer-events:none;
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    font-family:var(--serif);font-size:clamp(16px,4.6vw,19px);letter-spacing:.02em;
+    color:#dcc7ba;text-shadow:0 0 20px rgba(0,0,0,.85),0 0 44px rgba(0,0,0,.6);
+    opacity:0;transition:opacity 1.2s ease;pointer-events:none;white-space:nowrap;
   }
   #scrollHint.on{opacity:1;animation:bob 3.4s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
 
   /* ── act two: moments ────────────────────────────────────── */
-  #moments{background:var(--bg);position:relative}
+  #moments{background:var(--bg);position:relative;padding:6vh 0 12vh}
   .moment{
-    max-width:560px;margin:0 auto;padding:9vh 22px 3vh;
-    opacity:0;transform:translateY(18px);
-    transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.2,.7,.3,1);
+    max-width:600px;margin:0 auto;
+    min-height:100svh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:10vh 22px;
+    opacity:0;transform:translateY(22px);
+    transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.3,1);
   }
   .moment.in{opacity:1;transform:none}
+  .moment + .moment{margin-top:2vh}
   .media{
-    position:relative;width:100%;aspect-ratio:4/5;
+    position:relative;
+    height:min(58svh,620px);width:auto;max-width:100%;aspect-ratio:4/5;
     background:#0b0909;border:1px solid var(--line);
     border-radius:3px;overflow:hidden;
   }
@@ -188,7 +285,7 @@
     font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#463f3c;
   }
   .line{
-    margin:16px 0 0;text-align:center;
+    margin:26px 0 0;text-align:center;
     font-size:clamp(15px,4.2vw,18px);line-height:1.72;color:#e9ded8;
     max-width:34ch;margin-inline:auto;white-space:pre-line;
   }
@@ -222,9 +319,9 @@
     #scene{flex-direction:row}
     #stage{flex:1 1 auto}
     #bottom{height:auto;flex:0 0 40%;max-width:520px;align-self:stretch}
-    #scene.final #bottom{height:auto;flex-basis:40%}
+    #scene.final #bottom{height:auto;flex-basis:0;max-width:0}
     #code{font-size:clamp(9px,1.05vw,13px);padding:18px 22px}
-    #poem{padding:0 30px}
+    #paper{width:min(84vw,520px)}
   }
 </style>
 </head>
@@ -241,20 +338,35 @@
 
   <div id="bottom">
     <div id="code" aria-hidden="true"></div>
-
-    <div id="poem">
-      <p id="poemText" dir="rtl" lang="ar"></p>
-      <div id="poemTools">
-        <button id="again" class="ghost" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3.6V9h-5.4"/></svg>
-          watch again
-        </button>
-      </div>
-    </div>
-
-    <div id="scrollHint">scroll</div>
-
   </div>
+
+  <div id="veil"></div>
+
+  <div id="envelopeLayer">
+    <div class="envbox">
+      <button id="envelope" type="button" aria-label="اضغط هنا">
+        <span class="env-body"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal"></span>
+      </button>
+      <span id="envHint" dir="rtl" lang="ar">اضغط هنا</span>
+    </div>
+  </div>
+
+  <div id="paperLayer">
+    <div id="paper">
+      <p id="poemText" dir="rtl" lang="ar"></p>
+    </div>
+  </div>
+
+  <div id="poemTools">
+    <button id="again" class="ghost" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3.6V9h-5.4"/></svg>
+      watch again
+    </button>
+  </div>
+
+  <div id="scrollHint" dir="rtl" lang="ar">اسحب لتحت</div>
 </section>
 
 <section id="moments"></section>
@@ -309,9 +421,10 @@ const TEXT = {
 (function(){
   const $ = s => document.querySelector(s);
   const scene = $('#scene'), film = $('#film'), codeEl = $('#code'),
-        poemEl = $('#poem'), poemText = $('#poemText'), tools = $('#poemTools'),
+        poemText = $('#poemText'), tools = $('#poemTools'),
         hint = $('#scrollHint'), song = $('#song'), soundBtn = $('#sound'),
-        againBtn = $('#again'), momentsEl = $('#moments'), closeEl = $('#close');
+        againBtn = $('#again'), momentsEl = $('#moments'), closeEl = $('#close'),
+        envelope = $('#envelope');
 
   /* ── the source, typed in step with the render ───────────── */
   const BLOCKS = [
@@ -489,6 +602,7 @@ const TEXT = {
   }
 
   /* ── poem: words bloom white, settle warm gold ──────────── */
+  const POEM_SECONDS = 25;          // fallback cadence, only if the recitation cannot play
   const WORD_STEP = 0.235;
   const poemLines = Array.isArray(TEXT.poem) ? TEXT.poem : String(TEXT.poem||"").split(/\n+/);
   const words = [];
@@ -510,6 +624,21 @@ const TEXT = {
     k = Math.min(k, words.length);
     for (let i = lit; i < k; i++) words[i].classList.add('on');
     if (k > lit) lit = k;
+  }
+
+  /* each word's place in the recitation, weighted by its length */
+  const wordStarts = [];
+  (function weighWords(){
+    const lens = words.map(w => Math.max(1, (w.textContent || "").length + 1));
+    const sum = lens.reduce((a,b)=>a+b, 0) || 1;
+    let run = 0;
+    lens.forEach(l => { wordStarts.push(run/sum); run += l; });
+  })();
+  function wordsSpoken(frac){
+    if(frac <= 0) return 1;
+    let k = 0;
+    while(k < wordStarts.length && wordStarts[k] <= frac) k++;
+    return k;
   }
 
   /* ── moments + closing ──────────────────────────────────── */
@@ -577,9 +706,9 @@ const TEXT = {
   document.querySelectorAll('.moment,#close').forEach(el=>io.observe(el));
 
   /* ── clock ──────────────────────────────────────────────── */
-  const POEM_AT = 15.05, FINAL_AT = 14.35;
-  const TOOLS_AT = POEM_AT + words.length*WORD_STEP + 1.8;
-  let t0=0, running=false, raf=0, done=false;
+  const FINAL_AT = 14.35;          // the source panel retires as the film lands
+  let FILM_END = 15.9;             // tightened to the real duration once it is known
+  let t0=0, running=false, raf=0;
 
   const params=new URLSearchParams(location.search);
   const jump=parseFloat(params.get('t')||"0")||0;
@@ -592,33 +721,130 @@ const TEXT = {
       scene.classList.add('final');
       setTimeout(()=>scene.classList.add('resting'),1500);
     }
-    if(e>=POEM_AT){
-      startPoemAudio();
-      const d = poemAudio.duration;
-      if(!poemAudio.paused && d>0){
-        lightWords(Math.floor(Math.min(1, poemAudio.currentTime/d) * words.length) + 1);
-      } else {
-        lightWords(Math.floor((e-POEM_AT)/WORD_STEP)+1);
-      }
-    }
-    if(e>=TOOLS_AT && !tools.classList.contains('on')){
-      tools.classList.add('on');
-      if(document.querySelectorAll('.moment').length) hint.classList.add('on');
-      done=true;
-    }
-    if(e<TOOLS_AT+1) raf=requestAnimationFrame(frame);
+    if(e>=FILM_END) showEnvelope();
+    if(e<FILM_END+1.4) raf=requestAnimationFrame(frame);
+  }
+
+  /* ── the bouquet holds, the envelope arrives ─────────────── */
+  let envShown=false, envOpen=false, envGone=false,
+      verseStarted=false, verseDone=false, verseT0=0, verseRaf=0,
+      poemAudioActive=false, foldTimer=0;
+
+  function showEnvelope(){
+    if(envShown) return;
+    envShown=true;
+    try{ film.pause(); }catch(_){}
+    scene.classList.add('resting','envshow');
+  }
+
+  function openEnvelope(){
+    if(envOpen || !envShown) return;
+    envOpen=true;
+    lockScroll(true);
+    scene.classList.add('open');
+    setTimeout(()=>scene.classList.add('paperup'), 560);
+    setTimeout(()=>startVerse(), 1400);
+  }
+
+  /* the verse is typed against the recitation itself */
+  function startVerse(){
+    if(verseStarted) return;
+    verseStarted=true;
+    try{ song.pause(); }catch(_){}          // the recitation carries its own music
+    try{ poemAudio.currentTime=0; }catch(_){}
+    poemAudioActive=false;
+    const p=poemAudio.play();
+    if(p&&p.then) p.then(()=>{ poemAudioActive=true; }).catch(()=>{ poemAudioActive=false; });
+    verseT0=performance.now();
+    lightWords(1);                          // the first word lands with the first breath
+    tickVerse();
+  }
+
+  function tickVerse(){
+    cancelAnimationFrame(verseRaf);
+    const d=poemAudio.duration;
+    let frac;
+    if(poemAudioActive && isFinite(d) && d>0.5) frac=Math.min(1, poemAudio.currentTime/d);
+    else frac=Math.min(1, (performance.now()-verseT0)/1000/POEM_SECONDS);
+    lightWords(wordsSpoken(frac));
+    if(frac>=0.999 || lit>=words.length){ finishVerse(); return; }
+    verseRaf=requestAnimationFrame(tickVerse);
+  }
+
+  function finishVerse(){
+    if(verseDone) return;
+    verseDone=true;
+    cancelAnimationFrame(verseRaf);
+    lightWords(words.length);
+    clearTimeout(foldTimer);
+    foldTimer=setTimeout(foldPaper, 2600);   // a breath on the finished verse
+  }
+
+  function foldPaper(){
+    if(!verseDone || envGone) return;
+    scene.classList.remove('paperup');                    // the sheet folds shut the way it opened
+    setTimeout(()=>scene.classList.remove('open'), 240);  // then the flap closes over it
+    setTimeout(()=>{
+      envGone=true;
+      scene.classList.add('envgone');
+      scene.classList.remove('envshow');
+      lockScroll(false);
+      tapArmed=true;
+      hint.classList.add('on');                           // the moments begin here
+      try{ song.volume=0.15; const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+    }, 1450);
+  }
+
+  /* ── tap a beat forward, alongside the scroll ────────────── */
+  let tapArmed=false;
+  const momentEls = Array.prototype.slice.call(document.querySelectorAll('.moment'));
+
+  function activeMoment(){
+    let best=-1, bestD=Infinity;
+    momentEls.forEach((el,i)=>{
+      const r=el.getBoundingClientRect();
+      const d=Math.abs((r.top+r.bottom)/2 - innerHeight/2);
+      if(d<bestD){ bestD=d; best=i; }
+    });
+    return best;
+  }
+
+  function glide(el, block){
+    try{ el.scrollIntoView({behavior:'smooth',block:block||'center'}); }
+    catch(_){ el.scrollIntoView(); }
+  }
+
+  document.addEventListener('click', e=>{
+    if(!tapArmed) return;
+    if(e.target.closest && e.target.closest('button,a')) return;
+    const mTop = momentsEl.getBoundingClientRect().top;
+    const cTop = closeEl.getBoundingClientRect().top;
+    if(cTop < innerHeight*0.6) return;            // the letter has the floor
+    if(mTop > innerHeight*0.55){ glide(momentEls[0]||momentsEl,'start'); return; }
+    const i = activeMoment();
+    const next = momentEls[i+1];
+    if(next) glide(next,'center');
+    else glide(closeEl,'start');
+  }, false);
+
+  function lockScroll(on){
+    document.documentElement.classList.toggle('lock', !!on);
+    document.body.classList.toggle('lock', !!on);
   }
 
   function start(){
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(raf); cancelAnimationFrame(verseRaf); clearTimeout(foldTimer);
     t0=performance.now()-jump*1000; running=true;
-    scene.classList.remove('final','resting');
+    scene.classList.remove('final','resting','envshow','open','paperup','envgone');
+    envShown=false; envOpen=false; envGone=false;
+    verseStarted=false; verseDone=false; poemAudioActive=false;
+    lockScroll(false);
     codeEl.scrollTop=0; shown=-1;
     Array.prototype.forEach.call(allChars,c=>c.classList.remove('v'));
     lit=0; words.forEach(w=>w.classList.remove('on'));
-    poemStarted=false; try{ poemAudio.pause(); poemAudio.currentTime=0; }catch(_){}
-    stopAllMoments(null); try{ closeAudio.pause(); closeAudio.currentTime=0; }catch(_){}
     tools.classList.remove('on'); hint.classList.remove('on');
+    try{ poemAudio.pause(); poemAudio.currentTime=0; }catch(_){}
+    stopAllMoments(null); try{ closeAudio.pause(); closeAudio.currentTime=0; }catch(_){}
     try{ film.currentTime=0; }catch(_){}
     try{ song.currentTime=0; }catch(_){}
     const p=film.play(); if(p&&p.catch) p.catch(()=>{});
@@ -629,18 +855,18 @@ const TEXT = {
   /* ── sound ──────────────────────────────────────────────── */
   const poemAudio = new Audio(AUDIO.poem);
   poemAudio.preload='auto';
-  let poemStarted=false;
-  function startPoemAudio(){
-    if(poemStarted) return;
-    poemStarted=true;
-    try{ song.pause(); }catch(_){}
-    try{ poemAudio.currentTime=0; }catch(_){}
-    poemAudio.play().catch(()=>{});
-  }
+  poemAudio.addEventListener('ended',()=>{ if(verseStarted) finishVerse(); });
+
   function armAll(){
     [poemAudio, closeAudio].concat(momentAudios).forEach(a=>{
       if(!a) return;
-      try{ const pr=a.play(); if(pr&&pr.then) pr.then(()=>{ a.pause(); a.currentTime=0; }).catch(()=>{}); }catch(_){}
+      try{
+        const pr=a.play();
+        if(pr&&pr.then) pr.then(()=>{
+          if(a===poemAudio && verseStarted) return;
+          a.pause(); a.currentTime=0;
+        }).catch(()=>{});
+      }catch(_){}
     });
   }
   let audioOn=false, audioTried=false;
@@ -664,19 +890,22 @@ const TEXT = {
   window.addEventListener('touchstart',wake,{capture:true,passive:true});
   window.addEventListener('keydown',wake,true);
   soundBtn.addEventListener('click',e=>{ e.stopPropagation(); syncSound(); });
+  envelope.addEventListener('click',e=>{ e.stopPropagation(); openEnvelope(); });
 
   againBtn.addEventListener('click',e=>{ e.stopPropagation(); start(); });
 
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){ song.pause(); }
-    else if(audioOn){ song.play().catch(()=>{}); }
+    else if(audioOn && (!verseStarted || verseDone)){ song.play().catch(()=>{}); }
   });
 
   /* ── go ─────────────────────────────────────────────────── */
   function boot(){
+    if(isFinite(film.duration) && film.duration>1) FILM_END=film.duration+0.35;
     start();
     if(document.hidden) return;
   }
+  film.addEventListener('ended',()=>{ showEnvelope(); });
   if(film.readyState>=2) boot();
   else { let once=false; const go=()=>{ if(once) return; once=true; boot(); };
            film.addEventListener('loadeddata',go,{once:true}); setTimeout(go,1200); }
