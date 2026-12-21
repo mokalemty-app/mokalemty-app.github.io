@@ -720,15 +720,24 @@ const TEXT = {
       if(src !== voiceSrc){ voiceSrc = src; voice.src = src; }
       voice.currentTime = 0;
     }catch(_){}
+    clipLive = false;
     const p = voice.play();
     ensureMusic();                      // the bed keeps running under his voice
     bedTo(BED_UNDER);
     watchLift();
-    if(p && p.then) p.then(()=>{ hidePill(); })
-                   .catch(()=>{ showArm(); });
+    if(p && p.then) p.then(()=>{
+      clipLive = true;
+      bedTo(BED_UNDER);                 // it stays down for the whole clip
+      hidePill();
+    }).catch(()=>{
+      clipLive = false;
+      if(!song.paused) bedTo(BED);
+      showArm();
+    });
   }
   function stopClip(){
     currentClip = '';
+    clipLive = false;
     clearInterval(liftWatch);
     try{ voice.pause(); voice.currentTime = 0; }catch(_){}
     if(!song.paused) bedTo(BED);
@@ -835,6 +844,8 @@ const TEXT = {
     verseDone=true;
     cancelAnimationFrame(verseRaf);
     lightWords(words.length);
+    try{ fadeOutAndPause(poemAudio, 900); }catch(_){}   // no loud tail under his voice
+    try{ song.volume = BED; const p = song.play(); if(p && p.catch) p.catch(()=>{}); }catch(_){}
     clearTimeout(foldTimer);
     foldTimer=setTimeout(foldPaper, 2600);   // a breath on the finished verse
   }
@@ -932,8 +943,21 @@ const TEXT = {
   }
   let audioOn=false, audioTried=false;
   const BED = 0.18;          // the tulip music between beats
-  const BED_UNDER = 0.05;    // and under his voice: low, never gone
+  const BED_UNDER = 0.015;   // and under his voice: a quiet bed, never gone
   let bedTimer = 0;
+
+  function fadeOutAndPause(a, ms){
+    const v0 = a.volume, t0 = performance.now();
+    const iv = setInterval(()=>{
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      a.volume = Math.max(0, v0 * (1 - k));
+      if(k >= 1){
+        clearInterval(iv);
+        try{ a.pause(); }catch(_){}
+        a.volume = v0;
+      }
+    }, Math.max(30, Math.round(ms / 10)));
+  }
 
   function bedTo(target, ms){
     clearInterval(bedTimer);
@@ -947,12 +971,14 @@ const TEXT = {
   }
 
   let liftWatch = 0;
+  let clipLive = false;
   function watchLift(){
     clearInterval(liftWatch);
     liftWatch = setInterval(()=>{
-      if(voice.paused || voice.ended){    // the beat is over
+      if(voice.ended || (clipLive && voice.paused)){   // the beat is over
         clearInterval(liftWatch);
-        if(!song.paused) bedTo(BED);      // the bed comes back up
+        clipLive = false;
+        if(!song.paused) bedTo(BED);                   // the bed comes back up
       }
     }, 400);
   }
