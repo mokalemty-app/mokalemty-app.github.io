@@ -250,6 +250,13 @@
   #close > *{position:relative;z-index:1}
   @media (prefers-reduced-motion: reduce){ #bubScene,#bubClose{display:none} }
 
+  /* an optional background photograph behind everything */
+  #pagebg{position:fixed;inset:0;z-index:-1;display:none;background-position:center top;background-size:cover;background-repeat:no-repeat;opacity:.62;filter:brightness(.8) contrast(1.02) saturate(.9)}
+  #pagebg.on{display:block}
+  #pagebg::after{content:"";position:absolute;inset:0;background:radial-gradient(115% 75% at 50% 16%,rgba(5,5,5,.18),rgba(5,5,5,.86) 80%)}
+  body.hasbg{background:transparent}
+  body.hasbg #scene,body.hasbg #moments{background:transparent}
+
 
   /* ── the carousel of moments ─────────────────────────────── */
   #moments{padding:5vh 0 10vh}
@@ -397,6 +404,8 @@
 </head>
 <body>
 
+<div id="pagebg" aria-hidden="true"></div>
+
 <button id="sound" type="button" aria-label="كتم الموسيقى" title="كتم الموسيقى">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M4 9.2v5.6h3.6L12.8 19V5L7.6 9.2H4z"/>
@@ -486,7 +495,8 @@
 /* what the page looks like */
 const LOOK = {
   bubbles: true,
-  carousel: true
+  carousel: true,   /* one scrolling moment per photo, or the carousel */
+  pagebg: "knight_bg.png"         /* optional background photograph behind the whole page */
 };
 
 const AUDIO = {
@@ -1161,6 +1171,12 @@ const TEXT = {
   try{ addEventListener('resize', ()=>{ bubResize(); }); }catch(_){}
   try{ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && bubParts.length && !bubRaf) bubRaf = requestAnimationFrame(bubTick); }); }catch(_){}
   bubResize();
+  if(LOOK && LOOK.pagebg){
+    try{
+      const bgEl = document.getElementById('pagebg');
+      if(bgEl){ bgEl.style.backgroundImage = 'url("' + LOOK.pagebg + '")'; bgEl.classList.add('on'); document.body.classList.add('hasbg'); }
+    }catch(_){}
+  }
   let bedTimer = 0;
 
   function fadeOutAndPause(a, ms){
