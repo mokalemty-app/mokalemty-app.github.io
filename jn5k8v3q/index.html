@@ -349,18 +349,6 @@
   #tapstart .btn{display:flex;align-items:center;gap:12px;padding:16px 28px;border-radius:999px;border:1.5px solid rgba(229,138,168,.62);background:rgba(26,19,22,.95);color:#ffeade;font-size:clamp(16px,4.8vw,19px);font-weight:700;line-height:1.5;letter-spacing:normal;font-family:"Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif}
   #tapstart .tri{width:0;height:0;border-left:14px solid #e58aa8;border-top:9px solid transparent;border-bottom:9px solid transparent;display:block}
 
-  /* plain audio: three native players behind one small button */
-  #audiopanel{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;
-    flex-direction:column;gap:10px;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
-    background:rgba(12,9,10,.975);border-top:1px solid rgba(229,138,168,.42);
-    box-shadow:0 -18px 50px rgba(0,0,0,.65);
-  }
-  #audiopanel.on{display:flex}
-  #audiopanel .arow{display:flex;align-items:center;gap:10px}
-  #audiopanel .arow span{flex:0 0 82px;font-family:var(--serif);font-size:13px;color:#e7d6d0;direction:rtl;text-align:right}
-  #audiopanel audio{flex:1 1 auto;width:100%;height:34px;min-width:0}
-  #audclose{align-self:flex-start;margin-top:2px;padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfc3bd;font-family:var(--serif);font-size:13px}
 </style>
 </head>
 <body>
@@ -416,11 +404,10 @@
   <p id="nameText" dir="rtl" lang="ar"></p>
 </section>
 
-<div id="audiopanel" dir="rtl" lang="ar">
-  <div class="arow"><span>موسيقى الورد</span><audio id="song" src="music_bed.mp3" loop preload="auto" controls playsinline></audio></div>
-  <div class="arow"><span>الشعر</span><audio id="poem" src="poem_voice.m4a" preload="auto" controls playsinline></audio></div>
-  <div class="arow"><span>صوتي</span><audio id="voice" src="voice.m4a" preload="auto" controls playsinline></audio></div>
-  <button id="audclose" type="button">قفل</button>
+<div id="audiohost" hidden aria-hidden="true">
+  <audio id="song" src="music_bed.mp3" loop preload="auto" playsinline></audio>
+  <audio id="poem" src="poem_voice.m4a" preload="auto" playsinline></audio>
+  <audio id="voice" src="voice.m4a" preload="auto" playsinline></audio>
 </div>
 
 <script>
@@ -473,7 +460,7 @@ const TEXT = {
         poemText = $('#poemText'), tools = $('#poemTools'),
         hint = $('#scrollHint'), song = $('#song'), soundBtn = $('#sound'),
         againBtn = $('#again'), momentsEl = $('#moments'), closeEl = $('#close'),
-        envelope = $('#envelope'), panel = $('#audiopanel'), audClose = $('#audclose');
+        envelope = $('#envelope');
 
   /* ── the source, typed in step with the render ───────────── */
   const BLOCKS = [
@@ -1007,7 +994,6 @@ const TEXT = {
       if(song.paused){ const p = song.play(); if(p && p.catch) p.catch(()=>{}); }
     }catch(_){}
   }
-  function openPanel(){ try{ panel.classList.add('on'); }catch(_){} }
   function syncSound(){
     const e=(performance.now()-t0)/1000;
     try{ if(song.readyState>=1 && Math.abs(song.currentTime-e)>0.35 && e<15) song.currentTime=Math.min(e,15.01); }catch(_){}
@@ -1015,18 +1001,18 @@ const TEXT = {
     try{ p = song.play(); }catch(_){ p = null; }
     if(p && p.then){
       p.then(()=>{ audioOn=true; hidePill(); hideTapStart(); })
-       .catch(()=>{ audioOn=false; showArm(); openPanel(); });
+       .catch(()=>{ audioOn=false; showArm(); });
     }else{
       audioOn=true; hidePill(); hideTapStart();
     }
     audioTried=true;
-    setTimeout(()=>{ if(audioTried && song.paused){ audioOn=false; showArm(); openPanel(); } }, 1800);
+    setTimeout(()=>{ if(audioTried && song.paused){ audioOn=false; showArm(); } }, 1800);
   }
   try{ window.__a = ()=>({
       music:{paused:song.paused, t:+song.currentTime.toFixed(2), dur:song.duration, ready:song.readyState, vol:song.volume, err:song.error?song.error.code:0},
       poem:{paused:poemAudio.paused, t:+poemAudio.currentTime.toFixed(2), dur:poemAudio.duration, ready:poemAudio.readyState},
       voice:{paused:voice.paused, t:+voice.currentTime.toFixed(2), dur:voice.duration, ready:voice.readyState},
-      lit:lit, verseStarted:verseStarted, voiceStarted:voiceStarted, audioOn:audioOn, panel:panel.classList.contains('on')
+      lit:lit, verseStarted:verseStarted, voiceStarted:voiceStarted, audioOn:audioOn
   }); }catch(_){}
   function wake(){
     armAll();
@@ -1042,12 +1028,10 @@ const TEXT = {
   window.addEventListener('keydown',wake,true);
   soundBtn.addEventListener('click',e=>{
     e.stopPropagation();
-    openPanel();
     syncSound();
     try{ if(verseStarted && !verseDone && poemAudio.paused) poemAudio.play().catch(()=>{}); }catch(_){}
     try{ if(voiceStarted && voice.paused) voice.play().catch(()=>{}); }catch(_){}
   });
-  audClose.addEventListener('click',e=>{ e.stopPropagation(); panel.classList.remove('on'); });
   envelope.addEventListener('click',e=>{ e.stopPropagation(); openEnvelope(); });
 
   againBtn.addEventListener('click',e=>{ e.stopPropagation(); start(); syncSound(); });
