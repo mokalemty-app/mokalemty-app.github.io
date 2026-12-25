@@ -860,7 +860,7 @@ const TEXT = {
   function startVerse(){
     if(verseStarted) return;
     verseStarted=true;
-    try{ song.pause(); }catch(_){}          // the recitation carries its own music
+    try{ ensureMusic(); bedTo(BED_POEM); }catch(_){}   // the bed stays under the recitation
     try{ poemAudio.currentTime=0; }catch(_){}
     poemAudioActive=false;
     const p=poemAudio.play();
@@ -984,8 +984,9 @@ const TEXT = {
     });
   }
   let audioOn=false, audioTried=false;
-  const BED = 0.07;          // the tulip music everywhere: a background bed
-  const BED_UNDER = 0.015;   // and under his voice: a quiet bed, never gone
+  const BED = 0.22;          // the tulip music everywhere: a background bed
+  const BED_UNDER = 0.06;    // and under his voice: a quiet bed, never gone
+  const BED_POEM = 0.09;     // and under the recitation: present, but underneath
 
   /* The music and his voice each get a GainNode instead of the elements'
      own volume, which iOS Safari and Android Chrome ignore or pin. The bed
@@ -1010,6 +1011,7 @@ const TEXT = {
     return mixReady;
   }
   function bedNow(){ try{ return (mixReady && gMusic) ? gMusic.gain.value : song.volume; }catch(_){ return BED; } }
+  try{ window.__mix = { bed:()=>bedNow(), voiceT:()=>voice.currentTime, voicePaused:()=>voice.paused, clip:()=>currentClip, musicPaused:()=>song.paused }; }catch(_){}
   function bedSet(v, ms){
     v = Math.max(0, Math.min(1, v));
     if(mixReady && gMusic && actx){
