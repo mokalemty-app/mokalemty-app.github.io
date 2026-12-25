@@ -747,23 +747,31 @@ const TEXT = {
   let voiceStarted = false;
   try{ voice.pause(); voice.currentTime = 0; }catch(_){}
 
-  function startClip(src, force){
-    if(!src) return;
-    if(src === currentClip && !force) return;
-    currentClip = src;
+  /* ── each photo carries its own piece of his voice ─────────
+     The recording is one file; every photo seeks to its own segment
+     start and stops at its own end, so the words he said for a photo
+     play while that photo is on screen - never the whole 42s across
+     all five. Segment marks are the pauses in his recording. */
+  const SEGS = [[0.30, 9.05], [9.05, 18.45], [18.45, 25.60], [25.60, 36.35], [36.35, 42.33]];
+  let segIdx = -1;
+
+  function startSeg(i){
+    if(i < 0 || i >= SEGS.length) return;
+    segIdx = i;
+    currentClip = 'seg' + i;
     try{
-      if(src !== voiceSrc){ voiceSrc = src; voice.src = src; }
-      voice.currentTime = 0;
+      const want = AUDIO.moments[0] || 'voice.m4a';
+      if(voiceSrc !== want){ voiceSrc = want; voice.src = want; }
+      voice.currentTime = SEGS[i][0];
     }catch(_){}
     clipLive = false;
     voiceStarted = true;
     const p = voice.play();
     ensureMusic();                      // the bed keeps running under his voice
     bedTo(BED_UNDER);
-    watchLift();
     if(p && p.then) p.then(()=>{
       clipLive = true;
-      bedTo(BED_UNDER);                 // it stays down for the whole clip
+      bedTo(BED_UNDER);
       hidePill();
     }).catch(()=>{
       clipLive = false;
@@ -773,6 +781,7 @@ const TEXT = {
   }
   function stopClip(){
     currentClip = '';
+    segIdx = -1;
     clipLive = false;
     clearInterval(liftWatch);
     try{ voice.pause(); voice.currentTime = 0; }catch(_){}
@@ -792,9 +801,8 @@ const TEXT = {
       e.target.classList.add('in');
       if(e.target.classList.contains('moment')){
         const i = momentEls.indexOf(e.target);
-        if(i >= 0) startClip(AUDIO.moments[i]);
+        if(i >= 0) startSeg(i);
       } else if(e.target.id==='close'){
-        startClip(AUDIO.closing);
         try{ bedTo(BED); const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
       }
       io.unobserve(e.target);
@@ -802,31 +810,13 @@ const TEXT = {
   },{rootMargin:'-8% 0px -12% 0px',threshold:.08});
   document.querySelectorAll('.moment,#close').forEach(el=>io.observe(el));
 
-  /* ── the narration carries the photos ────────────────────
-     One recording over five photos: each photo comes up when his
-     voice reaches its line. Times measured on voice.m4a (the pauses
-     between his phrases at 9.2s, 18.5s, 25.7s and 36.5s). */
-  const BEATS = [0.30, 9.05, 18.45, 25.60, 36.35];
+  /* his voice for a photo stops at the end of that photo's line */
   let beatAt = -1;
   voice.addEventListener('timeupdate', ()=>{
-    if(!envGone) return;
-    const t = voice.currentTime;
-    let k = -1;
-    for(let i = 0; i < BEATS.length; i++){ if(t >= BEATS[i]) k = i; }
-    if(k > beatAt){
-      beatAt = k;
-      const el = momentEls[k];
-      if(el){
-        const r = el.getBoundingClientRect();
-        const onScreen = r.top > -innerHeight*0.3 && r.bottom < innerHeight*1.3;
-        if(!onScreen) glide(el,'center');
-      }
+    if(segIdx < 0) return;
+    if(voice.currentTime >= SEGS[segIdx][1] - 0.03){
+      try{ voice.pause(); }catch(_){}
     }
-  });
-  voice.addEventListener('ended', ()=>{
-    if(!envGone) return;
-    beatAt = BEATS.length;
-    glide(closeEl,'start');
   });
 
   /* the film scene has the floor again: nothing of his keeps playing */
@@ -948,22 +938,9 @@ const TEXT = {
     catch(_){ el.scrollIntoView(); }
   }
 
-  document.addEventListener('click', e=>{
-    if(!tapArmed) return;
-    if(e.target.closest && e.target.closest('button,a,audio,#audiopanel')) return;
-    const mTop = momentsEl.getBoundingClientRect().top;
-    const cTop = closeEl.getBoundingClientRect().top;
-    if(cTop < innerHeight*0.6) return;            // the letter has the floor
-    if(mTop > innerHeight*0.55){
-      if(momentEls[0]) startClip(AUDIO.moments[0]);
-      glide(momentEls[0]||momentsEl,'start');
-      return;
-    }
-    const i = activeMoment();
-    const next = momentEls[i+1];
-    if(next){ beatAt = Math.max(beatAt, i+1); startClip(AUDIO.moments[i+1]); glide(next,'center'); }
-    else { startClip(AUDIO.closing); glide(closeEl,'start'); }
-  }, false);
+  /* No tap-to-advance: the page follows his scrolling only. A tap that
+     ends a momentum scroll used to fire this handler and pull the view
+     back to the first photo. */
 
   function lockScroll(on){
     document.documentElement.classList.toggle('lock', !!on);
