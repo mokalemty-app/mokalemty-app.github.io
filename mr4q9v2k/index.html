@@ -341,9 +341,12 @@
     #code{font-size:clamp(9px,1.05vw,13px);padding:18px 22px}
     #paper{width:min(84vw,520px)}
   }
-  #tapstart{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(5,5,5,.55)}
+  #tapstart{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(5,5,5,.42)}
+  #tapstart .btn{animation:tappulse 2.6s ease-in-out infinite;box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 0 7px rgba(229,138,168,.09)}
+  @keyframes tappulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  @media (prefers-reduced-motion: reduce){ #tapstart .btn{animation:none} }
   #tapstart.on{display:grid}
-  #tapstart .btn{display:flex;align-items:center;gap:12px;padding:14px 22px;border-radius:999px;border:1px solid rgba(229,138,168,.45);background:rgba(20,16,18,.88);color:#f3dcca;font-size:clamp(15px,4vw,17px);font-weight:600;line-height:1.5;letter-spacing:normal;font-family:"Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif}
+  #tapstart .btn{display:flex;align-items:center;gap:12px;padding:16px 28px;border-radius:999px;border:1.5px solid rgba(229,138,168,.62);background:rgba(26,19,22,.95);color:#ffeade;font-size:clamp(16px,4.8vw,19px);font-weight:700;line-height:1.5;letter-spacing:normal;font-family:"Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif}
   #tapstart .tri{width:0;height:0;border-left:14px solid #e58aa8;border-top:9px solid transparent;border-bottom:9px solid transparent;display:block}
 </style>
 </head>
@@ -352,7 +355,7 @@
 <section id="scene">
   <div id="stage">
     <video id="film" src="film2.mp4" poster="poster.jpg" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>
-    <div id="tapstart" dir="rtl" lang="ar"><div class="btn"><span class="tri"></span><span>اضغط لتشغيل الوردة</span></div></div>
+    <div id="tapstart" dir="rtl" lang="ar"><div class="btn"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#e58aa8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#e58aa8" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>دوس للصوت</span></div></div>
     <button id="sound" type="button" aria-label="اضغط للصوت">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <span dir="rtl" lang="ar">اضغط للصوت</span>
@@ -1077,7 +1080,7 @@ const TEXT = {
     try{ if(Math.abs(song.currentTime-e)>0.35 && e<15) song.currentTime=Math.min(e,15.01); }catch(_){}
     bedSet(BED, 400);
     const p=song.play();
-    if(p&&p.then) p.then(()=>{ audioOn=true; hidePill(); })
+    if(p&&p.then) p.then(()=>{ audioOn=true; hidePill(); hideTapStart(); })
                    .catch(()=>{ audioOn=false; showArm(); });
     audioTried=true;
   }
@@ -1177,9 +1180,10 @@ const TEXT = {
      in the same gesture. */
   const tapStart=document.getElementById('tapstart');
   function hideTapStart(){ if(tapStart) tapStart.classList.remove('on'); }
-  function showTapStart(){ try{ if(tapStart && running && film.paused && !envShown) tapStart.classList.add('on'); }catch(_){} }
+  function showTapStart(){ try{ if(tapStart && running && !envShown && !audioOn){ tapStart.classList.add('on'); hidePill(); } }catch(_){} }
   film.addEventListener('playing',hideTapStart);
-  setTimeout(showTapStart,1300);
+  song.addEventListener('playing',hideTapStart);
+  setTimeout(showTapStart,700);
   setTimeout(showTapStart,2600);
   if(tapStart) tapStart.addEventListener('click',e=>{
     e.stopPropagation();
