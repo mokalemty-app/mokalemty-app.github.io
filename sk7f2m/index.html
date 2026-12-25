@@ -1,388 +1,186 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050507">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
-<title>Seif</title>
-<meta property="og:title" content="Seif">
-<meta property="og:description" content="My links">
+<title>Seif Mustafa</title>
+<meta property="og:title" content="Seif Mustafa">
+<meta property="og:description" content="N1 Pubg mobile in egypt ♥️">
 <style>
-  :root{
-    --ink:#f2f6ff;
-    --muted:#9aa4b8;
-    --glow:#7ee3ff;
-    --card:rgba(14,14,18,.55);
-  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0;background:#050507;color:var(--ink)}
-  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;padding:0;height:100%;background:#000;overflow:hidden}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    min-height:100svh;overflow-x:hidden;
+    color:#87ceeb;
+  }
+  ::selection{background:#87ceeb;color:#000}
+  ::-moz-selection{background:#87ceeb;color:#000}
+  @media (pointer:fine){
+    body{cursor:url(media/cursor.png) 16 16, auto}
+    a{cursor:url(media/cursor.png) 16 16, pointer}
   }
 
-  /* ---------- background ---------- */
-  #bg{position:fixed;inset:0;z-index:0;overflow:hidden;background:#050507}
-  #figure{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #rain{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:.55}
-  #redglow{
-    position:absolute;left:50%;top:46%;width:150vw;height:60vh;transform:translate(-50%,-50%);
-    background:radial-gradient(ellipse at center,rgba(220,38,60,.34) 0%,rgba(180,20,50,.16) 35%,rgba(0,0,0,0) 70%);
-    filter:blur(6px);pointer-events:none;animation:pulse 7s ease-in-out infinite;
-  }
-  @keyframes pulse{0%,100%{opacity:.75}50%{opacity:1}}
-  #vignette{
-    position:absolute;inset:0;pointer-events:none;
-    background:
-      radial-gradient(ellipse at 50% 38%,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 78%,rgba(0,0,0,.88) 100%),
-      linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 62%,rgba(0,0,0,.72) 100%);
-  }
+  /* background video */
+  #bgv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none;background:#000}
 
-  /* ---------- layout ---------- */
-  #page{
-    position:relative;z-index:1;
-    min-height:100svh;display:flex;flex-direction:column;align-items:center;
-    padding:max(28px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));
-  }
-  #col{width:100%;max-width:392px;display:flex;flex-direction:column;align-items:center;margin-top:auto;margin-bottom:auto;padding-bottom:10px}
-
-  /* avatar */
-  .avatar-wrap{position:relative;width:104px;height:104px;margin-bottom:14px}
-  .avatar-ring{
-    position:absolute;inset:-6px;border-radius:50%;
-    background:conic-gradient(from 200deg,rgba(126,227,255,.0),rgba(126,227,255,.55),rgba(255,255,255,.12),rgba(126,227,255,.0));
-    filter:blur(3px);animation:spin 14s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .avatar{
-    position:relative;width:104px;height:104px;border-radius:50%;overflow:hidden;
-    border:1px solid rgba(255,255,255,.22);
-    box-shadow:0 0 0 4px rgba(0,0,0,.45),0 0 26px rgba(126,227,255,.28),0 10px 30px rgba(0,0,0,.6);
-    background:#0b0e14;
-  }
-  .avatar svg{display:block;width:100%;height:100%}
-
-  /* name */
-  h1{
-    margin:0;font-size:38px;line-height:1.1;font-weight:800;letter-spacing:.5px;
-    display:flex;align-items:center;gap:10px;justify-content:center;
-    color:#bfefff;
-    text-shadow:0 0 8px rgba(126,227,255,.9),0 0 22px rgba(56,189,248,.7),0 0 48px rgba(37,99,235,.5);
-  }
-  h1 .crown{display:inline-flex;width:27px;height:27px;filter:drop-shadow(0 2px 8px rgba(255,170,40,.55))}
-  h1 .crown svg{width:100%;height:100%;display:block}
-
-  /* bio */
-  .bio{margin:10px 0 0;text-align:center;font-size:17px;line-height:1.45;font-weight:600;color:#eef4ff;text-shadow:0 1px 10px rgba(0,0,0,.85)}
-  .bio b{font-weight:800}
-
-  /* pill */
-  .pill{
-    margin-top:14px;display:inline-flex;align-items:center;gap:7px;
-    padding:7px 14px;border-radius:999px;
-    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);
-    font-size:13.5px;font-weight:600;color:#dfe7f5;
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:0 4px 16px rgba(0,0,0,.35);
-  }
-
-  /* status card */
-  .status{
-    margin-top:18px;width:100%;display:flex;align-items:center;gap:12px;
-    padding:12px 14px;border-radius:18px;
-    background:var(--card);border:1px solid rgba(255,255,255,.10);
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    box-shadow:0 10px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
-  }
-  .mini{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:50%;overflow:hidden;border:1px solid rgba(255,255,255,.16)}
-  .mini svg{display:block;width:100%;height:100%}
-  .dot{position:absolute;left:2px;bottom:2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #101014;box-shadow:0 0 8px rgba(34,197,94,.8)}
-  .status-body{min-width:0;flex:1 1 auto}
-  .status-top{display:flex;align-items:center;gap:8px;min-width:0}
-  .handle{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tag{
-    flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.3px;color:#e6ecf7;
-    padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10);
-  }
-  .status-line{margin-top:3px;font-size:12.5px;color:#aab4c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-  /* socials */
-  .socials{margin-top:22px;width:100%;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-  .soc{
-    position:relative;width:54px;height:54px;border-radius:50%;
+  /* entry screen */
+  #enter{
+    position:fixed;inset:0;z-index:100;background:#000;
     display:flex;align-items:center;justify-content:center;
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    box-shadow:0 6px 18px rgba(0,0,0,.45);
-    transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
-    text-decoration:none;
+    transition:opacity .8s ease;cursor:pointer;
   }
-  .soc:active{transform:scale(.93)}
-  .soc svg{width:25px;height:25px;display:block}
-  .soc.off{opacity:.34;filter:grayscale(.55)}
-  .soc.off:active{transform:none}
+  #enter span{font-size:30px;font-weight:700;color:#87ceeb;text-align:center;padding:0 20px}
+  #enter.hide{opacity:0;pointer-events:none}
 
-  /* views */
-  .views{margin-top:24px;display:flex;align-items:center;gap:7px;color:#9aa4b8;font-size:13px;font-weight:600}
-  .views svg{width:15px;height:15px;opacity:.85}
+  /* stage */
+  #stage{
+    position:fixed;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+    padding:14px;overflow-y:auto;overflow-x:hidden;
+  }
+  .card{
+    width:100%;max-width:640px;
+    background:rgba(0,0,0,.5);
+    border:1.5px solid rgba(255,255,255,.25);
+    border-radius:20px;
+    padding:35px 15px 28px;
+    display:flex;flex-direction:column;align-items:center;text-align:center;
+    margin:auto;
+  }
+
+  .avatar{
+    width:125px;height:125px;border-radius:50%;overflow:hidden;
+    border:2px solid rgba(0,0,0,.4);
+    box-shadow:0 0 0 1px rgba(255,255,255,.10),0 8px 26px rgba(0,0,0,.5);
+    background:#111;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+
+  .name-wrap{position:relative;margin-top:12px;max-width:100%}
+  .name-wrap::before{
+    content:"";position:absolute;inset:-16px -28px;pointer-events:none;
+    background:url(media/sparkle.gif) center/100% 100% no-repeat;
+    opacity:.55;mix-blend-mode:screen;
+  }
+  h1{
+    margin:0;position:relative;
+    font-size:clamp(24px,8vw,39.5px);font-weight:600;line-height:1.15;
+    color:#87ceeb;text-shadow:0 0 16.5px #87ceeb;
+  }
+
+  .bio{
+    margin:10px 0 0;font-size:19px;font-weight:570;line-height:1.35;
+    color:#87ceeb;text-shadow:0 0 12px rgba(135,206,235,.35);
+    max-width:100%;
+  }
+
+  .occ{
+    margin-top:12px;display:inline-flex;align-items:center;gap:7px;
+    font-size:15px;font-weight:450;color:#87ceeb;
+  }
+  .occ svg{width:1em;height:1em;flex:0 0 auto}
+
+  .presence{
+    margin-top:20px;width:100%;display:flex;align-items:center;gap:14px;
+    padding:12px 14px;border-radius:16px;text-align:left;
+    background:rgba(0,0,0,.35);
+    border:1.5px solid rgba(255,255,255,.10);
+    backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+  }
+  .pav{position:relative;width:70px;height:70px;flex:0 0 auto;border-radius:50%;overflow:hidden;border:2px solid rgba(0,0,0,.15)}
+  .pav img{width:100%;height:100%;object-fit:cover;display:block}
+  .dot{position:absolute;left:1px;bottom:1px;width:18px;height:18px;border-radius:50%;background:#23a55a;border:3px solid #0b0b0b}
+  .pbody{min-width:0;flex:1 1 auto}
+  .prow{display:flex;align-items:center;gap:8px;min-width:0}
+  .pname{font-size:18.5px;font-weight:550;color:#eaf7ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ptag{flex:0 0 auto;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.13);color:#e4eef8}
+  .pstatus{margin-top:4px;font-size:13.5px;font-weight:400;color:rgba(135,206,235,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  .icons{margin-top:22px;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+  .icons a{display:flex;align-items:center;justify-content:center;width:26px;height:26px;transition:transform .15s ease}
+  .icons a:active{transform:scale(.9)}
+  .icons svg{width:100%;height:100%;display:block}
+
+  .views{
+    position:fixed;left:15px;bottom:12px;z-index:3;
+    display:flex;align-items:center;gap:7px;
+    font-size:14px;font-weight:550;color:#87ceeb;
+  }
+  .views svg{width:16px;height:16px}
   .views[hidden]{display:none}
-
-  /* wordmark */
-  .mark{
-    position:fixed;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));
-    text-align:center;font-size:11px;letter-spacing:.62em;text-transform:uppercase;
-    color:rgba(255,255,255,.22);font-weight:700;user-select:none;pointer-events:none;
-  }
-
-  /* entrance */
-  .in{opacity:0;transform:translateY(10px);animation:in .7s cubic-bezier(.2,.7,.3,1) forwards}
-  @keyframes in{to{opacity:1;transform:none}}
-  .d1{animation-delay:.05s}.d2{animation-delay:.14s}.d3{animation-delay:.23s}
-  .d4{animation-delay:.32s}.d5{animation-delay:.41s}.d6{animation-delay:.5s}
-
-  @media (prefers-reduced-motion: reduce){
-    .avatar-ring,#redglow{animation:none}
-    .in{animation-duration:.01s}
-  }
 </style>
 </head>
 <body>
 
-<div id="bg" aria-hidden="true">
-  <svg id="figure" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#0b1220"/>
-        <stop offset="38%" stop-color="#070a11"/>
-        <stop offset="100%" stop-color="#040406"/>
-      </linearGradient>
-      <radialGradient id="moon" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="rgba(140,180,235,.30)"/>
-        <stop offset="55%" stop-color="rgba(80,110,170,.10)"/>
-        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
-      </radialGradient>
-      <linearGradient id="cloak" x1="0" y1="0" x2="0.2" y2="1">
-        <stop offset="0%" stop-color="#2a3242"/>
-        <stop offset="30%" stop-color="#141a24"/>
-        <stop offset="100%" stop-color="#07080c"/>
-      </linearGradient>
-      <linearGradient id="cloakfade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#fff" stop-opacity="1"/>
-        <stop offset="70%" stop-color="#fff" stop-opacity=".55"/>
-        <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
-      </linearGradient>
-      <mask id="fademask">
-        <rect x="0" y="0" width="390" height="844" fill="url(#cloakfade)"/>
-      </mask>
-      <radialGradient id="hoodvoid" cx="50%" cy="55%" r="55%">
-        <stop offset="0%" stop-color="#000"/>
-        <stop offset="75%" stop-color="#000" stop-opacity=".9"/>
-        <stop offset="100%" stop-color="#000" stop-opacity="0"/>
-      </radialGradient>
-      <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="rgba(165,200,240,.55)"/>
-        <stop offset="45%" stop-color="rgba(120,160,210,.06)"/>
-        <stop offset="100%" stop-color="rgba(165,200,240,.35)"/>
-      </linearGradient>
-      <filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
-      <filter id="soft2"><feGaussianBlur stdDeviation="14"/></filter>
-    </defs>
+<video id="bgv" src="media/bg.mp4" poster="media/poster.webp" autoplay muted loop playsinline preload="auto"></video>
 
-    <rect width="390" height="844" fill="url(#sky)"/>
-    <ellipse cx="195" cy="250" rx="230" ry="260" fill="url(#moon)"/>
+<div id="enter"><span>click to enter...</span></div>
 
-    <!-- hooded figure -->
-    <g mask="url(#fademask)">
-      <!-- cloak body -->
-      <path d="M195,150 C 250,152 288,190 300,240 C 318,320 330,470 336,650 L 340,844 L 50,844 L 54,650 C 60,470 72,320 90,240 C 102,190 140,152 195,150 Z"
-            fill="url(#cloak)"/>
-      <!-- shoulder shading -->
-      <path d="M195,150 C 250,152 288,190 300,240 C 316,310 326,430 332,560 L 250,560 C 250,420 240,300 195,240 Z" fill="rgba(255,255,255,.018)"/>
-      <!-- hood -->
-      <path d="M195,118 C 244,118 272,158 274,208 C 276,262 250,300 195,306 C 140,300 114,262 116,208 C 118,158 146,118 195,118 Z"
-            fill="#12151c"/>
-      <!-- hood inner void -->
-      <ellipse cx="195" cy="215" rx="66" ry="86" fill="url(#hoodvoid)"/>
-      <ellipse cx="195" cy="220" rx="40" ry="54" fill="#000" opacity=".96"/>
-      <!-- faint eyes -->
-      <ellipse cx="179" cy="208" rx="7" ry="2.6" fill="#ff3040" opacity=".55" filter="url(#soft)"/>
-      <ellipse cx="211" cy="208" rx="7" ry="2.6" fill="#ff3040" opacity=".55" filter="url(#soft)"/>
-      <!-- hood rim light -->
-      <path d="M116,208 C 118,158 146,118 195,118 C 244,118 272,158 274,208" fill="none" stroke="url(#rim)" stroke-width="3" opacity=".95"/>
-      <path d="M116,208 C 118,158 146,118 195,118 C 244,118 272,158 274,208" fill="none" stroke="rgba(150,195,255,.55)" stroke-width="6" filter="url(#soft)" opacity=".5"/>
-      <path d="M90,240 C 102,190 140,152 195,150" fill="none" stroke="url(#rim)" stroke-width="2.2" opacity=".85"/>
-      <path d="M90,240 C 102,190 140,152 195,150" fill="none" stroke="rgba(150,195,255,.40)" stroke-width="7" filter="url(#soft)" opacity=".45"/>
-      <path d="M300,240 C 288,190 250,152 195,150" fill="none" stroke="url(#rim)" stroke-width="2.2" opacity=".85"/>
-      <path d="M300,240 C 288,190 250,152 195,150" fill="none" stroke="rgba(150,195,255,.40)" stroke-width="7" filter="url(#soft)" opacity=".45"/>
-      <!-- folds -->
-      <path d="M150,330 C 138,440 132,600 130,780" fill="none" stroke="rgba(140,170,210,.10)" stroke-width="1.8"/>
-      <path d="M240,330 C 252,440 258,600 260,780" fill="none" stroke="rgba(140,170,210,.10)" stroke-width="1.8"/>
-      <path d="M195,310 L195,700" fill="none" stroke="rgba(140,170,210,.06)" stroke-width="1.4"/>
-    </g>
+<main id="stage">
+  <div class="card">
+    <div class="avatar"><img src="media/avatar.webp" alt=""></div>
 
-    <!-- red light band -->
-    <ellipse cx="195" cy="560" rx="300" ry="90" fill="rgba(210,35,55,.16)" filter="url(#soft2)"/>
-    <path d="M-40,600 L430,470 L430,500 L-40,640 Z" fill="rgba(230,40,60,.07)" filter="url(#soft2)"/>
-  </svg>
+    <div class="name-wrap"><h1>👑 Seif Mustafa 👑</h1></div>
 
-  <canvas id="rain"></canvas>
-  <div id="redglow"></div>
-  <div id="vignette"></div>
-</div>
+    <h3 class="bio">N1 Pubg mobile in egypt ♥️</h3>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="avatarArt" viewBox="0 0 100 100">
-    <defs>
-      <linearGradient id="abg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#1d2432"/>
-        <stop offset="100%" stop-color="#07090e"/>
-      </linearGradient>
-      <linearGradient id="ahood" x1="0" y1="0" x2="0.3" y2="1">
-        <stop offset="0%" stop-color="#39435a"/>
-        <stop offset="60%" stop-color="#232b3a"/>
-        <stop offset="100%" stop-color="#141922"/>
-      </linearGradient>
-      <linearGradient id="askin" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#eec096"/>
-        <stop offset="100%" stop-color="#d09b6f"/>
-      </linearGradient>
-      <linearGradient id="ahoodie" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#2c3546"/>
-        <stop offset="100%" stop-color="#171c26"/>
-      </linearGradient>
-    </defs>
-    <rect width="100" height="100" fill="url(#abg)"/>
-    <!-- shoulders / hoodie -->
-    <path d="M2,100 C 4,82 22,72 50,72 C 78,72 96,82 98,100 Z" fill="url(#ahoodie)"/>
-    <path d="M38,72 L50,86 L62,72" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1.4"/>
-    <!-- neck -->
-    <path d="M43,60 h14 v10 c0,5 -14,5 -14,0 Z" fill="#c08e64"/>
-    <!-- hood outer -->
-    <path d="M50,4 C 27,4 15,22 15,45 C 15,63 22,74 33,81 L 67,81 C 78,74 85,63 85,45 C 85,22 73,4 50,4 Z" fill="url(#ahood)"/>
-    <!-- hood opening -->
-    <ellipse cx="50" cy="44" rx="24" ry="28" fill="#0a0d13"/>
-    <!-- face -->
-    <ellipse cx="50" cy="47" rx="20" ry="23" fill="url(#askin)"/>
-    <!-- brows -->
-    <path d="M38,42 q4,-3 8,0" fill="none" stroke="#181c25" stroke-width="2" stroke-linecap="round"/>
-    <path d="M54,42 q4,-3 8,0" fill="none" stroke="#181c25" stroke-width="2" stroke-linecap="round"/>
-    <!-- eyes -->
-    <ellipse cx="42" cy="48" rx="2.8" ry="3.2" fill="#181c25"/>
-    <ellipse cx="58" cy="48" rx="2.8" ry="3.2" fill="#181c25"/>
-    <!-- nose -->
-    <path d="M50,51 l0,4" stroke="rgba(0,0,0,.22)" stroke-width="1.5" stroke-linecap="round"/>
-    <!-- smile -->
-    <path d="M44,58 q6,5 12,0" fill="none" stroke="#7c4b34" stroke-width="1.8" stroke-linecap="round"/>
-    <!-- hood fabric over the sides of the face -->
-    <path d="M15,45 C 15,63 22,74 33,81 L 38,74 C 30,66 27,56 28,44 C 28,32 32,24 38,19 L 33,14 C 21,22 15,32 15,45 Z" fill="url(#ahood)" opacity=".82"/>
-    <path d="M85,45 C 85,63 78,74 67,81 L 62,74 C 70,66 73,56 72,44 C 72,32 68,24 62,19 L 67,14 C 79,22 85,32 85,45 Z" fill="url(#ahood)" opacity=".82"/>
-    <!-- hood rim light -->
-    <path d="M15,45 C 15,22 27,4 50,4 C 73,4 85,22 85,45" fill="none" stroke="rgba(165,205,255,.30)" stroke-width="1.6" stroke-linecap="round"/>
-    <!-- hair fringe over the brow -->
-    <path d="M31,42 C 29,25 38,18 50,18 C 62,18 71,25 69,42 C 65,32 59,28 50,28 C 41,28 35,32 31,42 Z" fill="#1b202b"/>
-  </symbol>
-</svg>
+    <div class="occ">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 21q-.825 0-1.412-.587T2 19V8q0-.825.588-1.412T4 6h4V4q0-.825.588-1.412T10 2h4q.825 0 1.413.588T16 4v2h4q.825 0 1.413.588T22 8v11q0 .825-.587 1.413T20 21zm6-15h4V4h-4z"/></svg>
+      <span>Gaming Content Creator</span>
+    </div>
 
-<main id="page">
-  <div id="col">
-
-    <div class="avatar-wrap in d1">
-      <div class="avatar-ring"></div>
-      <div class="avatar">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#avatarArt"/></svg>
+    <div class="presence">
+      <div class="pav"><img src="media/avatar.webp" alt=""><span class="dot"></span></div>
+      <div class="pbody">
+        <div class="prow"><span class="pname">seif.mustaf_a</span><span class="ptag">⚔ PUBG</span></div>
+        <div class="pstatus">🖤 || Will Return</div>
       </div>
     </div>
 
-    <h1 class="in d2"><span class="crown"><svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe08a"/><stop offset="55%" stop-color="#f7b733"/><stop offset="100%" stop-color="#c98a12"/></linearGradient></defs><path d="M2 18h20l1.2-11-6.2 3.6L12 4 7 10.6 0.8 7z" fill="url(#cg)"/><rect x="3" y="19.2" width="18" height="2.6" rx="1.2" fill="url(#cg)"/></svg></span><span>Seif</span><span class="crown"><svg class="crown" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffe08a"/><stop offset="55%" stop-color="#f7b733"/><stop offset="100%" stop-color="#c98a12"/></linearGradient></defs><path d="M2 18h20l1.2-11-6.2 3.6L12 4 7 10.6 0.8 7z" fill="url(#cg)"/><rect x="3" y="19.2" width="18" height="2.6" rx="1.2" fill="url(#cg)"/></svg></span></h1>
-
-    <p class="bio in d3">An Egyptian creator who loves<br><b>Gaming, and making videos.</b></p>
-
-    <div class="pill in d4"><svg viewBox="0 0 24 24" fill="none" stroke="#c9d6ea" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:15px;height:15px"><path d="M7.5 7h9a5.5 5.5 0 0 1 5.4 4.5l.6 3.6a3 3 0 0 1-5.3 2.4l-1.1-1.5H7.9l-1.1 1.5a3 3 0 0 1-5.3-2.4l.6-3.6A5.5 5.5 0 0 1 7.5 7Z"/><path d="M8 11.5v3M6.5 13h3M15.5 12.2h.01M17.5 14.2h.01"/></svg><span>Gaming Content Creator</span></div>
-
-    <div class="status in d5">
-      <div class="mini">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#avatarArt"/></svg>
-        <span class="dot"></span>
-      </div>
-      <div class="status-body">
-        <div class="status-top">
-          <span class="handle">seif.mustaf_a</span>
-          <span class="tag">EG</span>
-        </div>
-        <div class="status-line"><svg viewBox="0 0 24 24" fill="#e0556e" aria-hidden="true" style="width:12px;height:12px;vertical-align:-2px"><path d="M12 21s-8-5.1-8-10.4A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 3.6C20 15.9 12 21 12 21z"/></svg> || Will Return</div>
-      </div>
+    <div class="icons">
+            <a href="https://www.facebook.com/share/1G5XsEuANB/?mibextid=wwXIfr" target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
+      <a href="https://www.instagram.com/seif.mustaf_a" target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="#E4405F" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+      <a href="https://www.tiktok.com/@seif.mustaf.a" target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+      <a href="https://wa.me/seif.mustaf_a" target="_blank" rel="nofollow ugc noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
     </div>
-
-    <div class="socials in d5">
-            <a class="soc" href="https://www.facebook.com/share/1G5XsEuANB/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
-      <a class="soc" href="https://www.instagram.com/seif.mustaf_a" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="#E4405F" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
-      <a class="soc" href="https://www.tiktok.com/@seif.mustaf.a" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
-      <a class="soc" href="https://wa.me/seif.mustaf_a" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
-    </div>
-
-    <div class="views in d6" id="views" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
-      <span id="viewcount">0</span>
-    </div>
-
-    <div class="mark in d6">Seif</div>
-
   </div>
 </main>
 
+<div class="views" id="views" hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+  <span id="viewcount">0</span>
+</div>
+
+<audio id="music" src="media/music.mp3" loop preload="auto"></audio>
+
 <script>
 (function(){
-  // ---- rain ----
-  var cv = document.getElementById('rain');
-  if (!cv) return;
-  var ctx = cv.getContext('2d');
-  var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var W = 0, H = 0, drops = [];
-  function resize(){
-    W = cv.clientWidth; H = cv.clientHeight;
-    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var n = Math.round(W * H / 3400);
-    drops = [];
-    for (var i = 0; i < n; i++) drops.push(newDrop(true));
-  }
-  function newDrop(spread){
-    return {
-      x: Math.random() * (W + 160) - 80,
-      y: spread ? Math.random() * H : -30 - Math.random() * 120,
-      len: 10 + Math.random() * 26,
-      sp: 6 + Math.random() * 9,
-      op: 0.10 + Math.random() * 0.28
-    };
-  }
-  function frame(){
-    ctx.clearRect(0, 0, W, H);
-    ctx.lineCap = 'round';
-    for (var i = 0; i < drops.length; i++){
-      var d = drops[i];
-      ctx.strokeStyle = 'rgba(198,222,255,' + d.op + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x - d.len * 0.18, d.y + d.len);
-      ctx.stroke();
-      d.y += d.sp; d.x -= d.sp * 0.18;
-      if (d.y > H + 40){ drops[i] = newDrop(false); }
-    }
-    requestAnimationFrame(frame);
-  }
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  resize();
-  window.addEventListener('resize', resize);
-  if (!reduce) requestAnimationFrame(frame); else { ctx.clearRect(0,0,W,H); }
+  var enter = document.getElementById('enter');
+  var music = document.getElementById('music');
+  var bgv = document.getElementById('bgv');
 
-  // ---- view counter (session-guarded) ----
-  var el = document.getElementById('viewcount');
-  var box = document.getElementById('views');
+  function start(){
+    enter.classList.add('hide');
+    try {
+      bgv.muted = true;
+      var p = bgv.play();
+      if (p && p.catch) p.catch(function(){});
+    } catch(e){}
+    try {
+      music.volume = 0.75;
+      var q = music.play();
+      if (q && q.catch) q.catch(function(){});
+    } catch(e){}
+  }
+  enter.addEventListener('click', start, {once:true});
+  enter.addEventListener('touchend', function(e){ e.preventDefault(); start(); }, {once:true});
+
+  // profile views
   try {
-    var key = 'sv_seen_v1';
+    var el = document.getElementById('viewcount');
+    var box = document.getElementById('views');
+    var key = 'sm_viewed_v1';
     var base = 'https://abacus.jasoncameron.dev';
     var ns = 'mokalemtypage', name = 'seifmain';
     var seen = sessionStorage.getItem(key);
