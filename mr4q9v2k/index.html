@@ -341,11 +341,6 @@
     #code{font-size:clamp(9px,1.05vw,13px);padding:18px 22px}
     #paper{width:min(84vw,520px)}
   }
-  /* a plain, native player: it plays the music even if our own path fails */
-  #plainAudio{position:fixed;left:12px;right:12px;top:64px;z-index:46;background:rgba(20,13,13,.9);
-    border:1px solid rgba(255,214,196,.3);border-radius:14px;padding:6px 8px;display:block}
-  #plainAudio audio{display:block;width:100%;height:34px}
-  body.hasPlayer #plainAudio{display:block}
   #tapstart{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(5,5,5,.42)}
   #tapstart .btn{animation:tappulse 2.6s ease-in-out infinite;box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 0 7px rgba(229,138,168,.09)}
   @keyframes tappulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
@@ -365,10 +360,6 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
       <span dir="rtl" lang="ar">اضغط للصوت</span>
     </button>
-  </div>
-
-  <div id="plainAudio" dir="rtl" lang="ar">
-    <audio id="plainSong" src="music.mp3" controls preload="metadata" playsinline></audio>
   </div>
 
   <div id="bottom">
@@ -440,16 +431,16 @@ const TEXT = {
 
   moments: [
     { type:"photo", src:"01.jpg", ratio:"1170/1517",
-      line:"" },
+      line:"مش عارف إذا كنت هتفتحي الموقع من اللينك ولا لأ\nبس ده حاجة أنا كنت عاملها لك من فترة وقررت أكملها وأبعتها لك" },
     { type:"photo", src:"02.jpg", ratio:"1169/1965",
-      line:"" },
+      line:"يعني اعتِبريها هدية آخر السنة\nزي ما انت كنت عايزة ترسمي لي رسمة" },
     { type:"photo", src:"03.jpg", ratio:"1170/2001",
-      line:"" },
+      line:"أنا حبيت أعبر لك عن حاجات كتير قوي بالحاجة اللي أنا بعرف أعملها\nعارف إن أنا بعيد عنك الفترة دي بس استحمليني، هبقى معاكي" },
     { type:"photo", src:"04.jpg", ratio:"1170/1474",
-      line:"" }
+      line:"أتمنى لك سنة سعيدة تبقي بخير وبصحة دايماً\nوأحبك كمان، باي باي" }
   ],
 
-  closing: "",
+  closing: "أتمنى لك سنة سعيدة تبقي بخير وبصحة دايماً، وأحبك كمان.",
 
   name: "مريم"
 };
@@ -869,7 +860,7 @@ const TEXT = {
   function startVerse(){
     if(verseStarted) return;
     verseStarted=true;
-    try{ ensureMusic(); bedTo(BED_POEM); }catch(_){}   // the bed stays under the recitation
+    try{ song.pause(); }catch(_){}          // silence under the recitation; the bed returns after
     try{ poemAudio.currentTime=0; }catch(_){}
     poemAudioActive=false;
     const p=poemAudio.play();
@@ -994,8 +985,7 @@ const TEXT = {
   }
   let audioOn=false, audioTried=false;
   const BED = 0.22;          // the tulip music everywhere: a background bed
-  const BED_UNDER = 0.06;    // and under his voice: a quiet bed, never gone
-  const BED_POEM = 0.09;     // and under the recitation: present, but underneath
+  const BED_UNDER = 0.03;    // and under his voice: a quiet bed, never gone
 
   /* The music and his voice each get a GainNode instead of the elements'
      own volume, which iOS Safari and Android Chrome ignore or pin. The bed
@@ -1007,6 +997,16 @@ const TEXT = {
      if the context will not run we leave the elements alone and use their own
      volumes instead: a quieter balance, but sound. */
   let mixBlocked = false;
+  /* iOS Safari goes silent once an audio element is routed through Web Audio,
+     and it honours the element's own volume, so there we never route. */
+  function isIOS(){
+    try{
+      const ua = navigator.userAgent || '';
+      if(/iPad|iPhone|iPod/.test(ua)) return true;
+      if(navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) return true;
+    }catch(_){}
+    return false;
+  }
   function fallbackLevels(){
     try{ song.volume = BED; voice.volume = 1; poemAudio.volume = 1; }catch(_){}
   }
@@ -1023,6 +1023,7 @@ const TEXT = {
   }
   function initMix(){
     if(mixReady) return true;
+    if(isIOS()){ mixBlocked = true; fallbackLevels(); return false; }
     if(mixBlocked){
       try{ if(actx && actx.state === 'running'){ mixBlocked = false; } else { return false; } }catch(_){ return false; }
     }
