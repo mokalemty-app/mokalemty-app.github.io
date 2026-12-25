@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<meta name="robots" content="noindex">
+<title>ليكي</title>
+
+<!--
+  ────────────────────────────────────────────────────────────────
+  EVERYTHING HE WRITES LIVES IN THE `TEXT` OBJECT BELOW.
+  Swap the strings, keep the file's shape, upload again.
+  Poem: 1–2 lines. Each moment: one line. Closing: one short line.
+  ────────────────────────────────────────────────────────────────
+-->
+
+<style>
+  :root{
+    --bg:#050505;
+    --ink:#f4e9e4;
+    --muted:#8d8079;
+    --pink:#e58aa8;
+    --line:rgba(255,255,255,.07);
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono",monospace;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman","Geeza Pro","Noto Naskh Arabic",serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--serif);overflow-x:hidden;overscroll-behavior-y:none}
+  html.lock,body.lock{overflow:hidden;height:100%}
+  ::selection{background:rgba(229,138,168,.25)}
+
+  /* ── act one ─────────────────────────────────────────────── */
+  #scene{
+    position:relative;height:100vh;height:100svh;
+    display:flex;flex-direction:column;
+    background:var(--bg);overflow:hidden;
+  }
+  #stage{position:relative;flex:1 1 auto;min-height:0;transition:flex-grow 1.4s cubic-bezier(.4,0,.2,1)}
+  #film{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:contain;display:block;background:#050505;
+    transform:scale(1);transition:transform 1.4s cubic-bezier(.4,0,.2,1),filter 1.3s ease;
+    will-change:transform;
+  }
+  #scene.resting #film{animation:breathe 9s ease-in-out infinite}
+  @keyframes breathe{
+    0%,100%{transform:scale(1.000)}
+    50%{transform:scale(1.012)}
+  }
+  #bottom{
+    position:relative;flex:0 0 auto;height:29vh;height:29svh;
+    transition:height 1.4s cubic-bezier(.4,0,.2,1);
+    overflow:hidden;
+  }
+  #scene.final #bottom{height:0}
+  #scene.paperup #film{animation:none;transform:scale(.945);filter:brightness(.44) blur(1.6px)}
+
+  /* code panel */
+  #code{
+    position:absolute;inset:0;padding:10px 16px 14px;
+    font-family:var(--mono);
+    font-size:clamp(8px,2.85vw,11.5px);
+    line-height:1.5;
+    color:#8f8b86;
+    overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 100%);
+    transition:opacity .9s ease,transform .9s ease;
+    text-align:left;
+  }
+  #scene.final #code{opacity:0;transform:translateY(-8px)}
+  #code .ln{white-space:pre;height:1.5em}
+  #code .c{visibility:hidden}
+  #code .c.v{visibility:visible}
+  #code .kw{color:#c9a2b4}
+  #code .fn{color:#e8d3c0}
+  #code .nm{color:#a98f6a}
+  #code .st{color:#b99a7d}
+  #code .cm{color:#5d5450}
+  #code .op{color:#6f6862}
+  #code .pl{color:#8a827c}
+  #caret{display:inline-block;width:.55em;height:1.05em;vertical-align:-.18em;
+         background:rgba(229,138,168,.75);animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+  /* ── act two: the envelope, and the sheet inside it ──────── */
+  #veil{
+    position:absolute;inset:0;z-index:4;pointer-events:none;
+    background:radial-gradient(85% 65% at 50% 42%,rgba(5,5,5,.50),rgba(5,5,5,.88));
+    opacity:0;transition:opacity 1.3s ease;
+  }
+  #scene.paperup #veil{opacity:1}
+
+  #envelopeLayer{
+    position:absolute;inset:0;z-index:5;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;pointer-events:none;
+    transition:opacity 1.2s ease;
+  }
+  #scene.envshow #envelopeLayer{opacity:1;pointer-events:auto}
+  #scene.open #envelopeLayer{opacity:0;pointer-events:none;transition:opacity .8s ease .5s}
+  #scene.envgone #envelopeLayer{opacity:0;pointer-events:none;transition:opacity .9s ease}
+  .envbox{display:flex;flex-direction:column;align-items:center;gap:22px}
+
+  #envelope{
+    -webkit-appearance:none;appearance:none;background:none;border:0;padding:0;
+    position:relative;display:block;
+    width:min(56vw,224px);aspect-ratio:1.48;
+    cursor:pointer;
+    transform:translateY(12px) scale(.96);
+    transition:transform 1s cubic-bezier(.2,.7,.3,1);
+    filter:drop-shadow(0 26px 46px rgba(0,0,0,.62));
+  }
+  #scene.envshow #envelope{transform:none}
+  #envelope:focus-visible{outline:1px solid rgba(255,226,200,.5);outline-offset:10px}
+  .env-body{
+    position:absolute;inset:0;border-radius:3px;
+    background:linear-gradient(165deg,#2c1e1a,#1a110f 62%,#140d0c);
+    border:1px solid rgba(255,228,202,.17);
+    box-shadow:inset 0 1px 0 rgba(255,236,214,.07),inset 0 -18px 30px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .env-body:before{
+    content:"";position:absolute;inset:0;
+    background:
+      linear-gradient(to bottom right,transparent calc(50% - .6px),rgba(255,228,202,.09) 50%,transparent calc(50% + .6px)),
+      linear-gradient(to bottom left,transparent calc(50% - .6px),rgba(255,228,202,.09) 50%,transparent calc(50% + .6px));
+  }
+  .env-flap{
+    position:absolute;left:-1px;right:-1px;top:-1px;height:56%;z-index:2;
+    background:linear-gradient(180deg,#3b2721,#241714);
+    clip-path:polygon(0 0,100% 0,50% 100%);
+    transform-origin:50% 0;
+    transition:transform .8s cubic-bezier(.55,0,.25,1),opacity .25s ease;
+  }
+  #scene.open .env-flap{transform:rotateX(-176deg);opacity:0}
+  .env-seal{
+    position:absolute;left:50%;top:56%;z-index:3;
+    width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;
+    background:radial-gradient(circle at 34% 28%,#f0a2bd,#a34a64 62%,#622436);
+    box-shadow:0 0 20px rgba(229,138,168,.4),inset 0 -2px 5px rgba(0,0,0,.45);
+    transition:opacity .45s ease,transform .6s cubic-bezier(.3,.7,.3,1);
+  }
+  #scene.open .env-seal{opacity:0;transform:scale(.55)}
+  #envHint{
+    font-family:var(--serif);font-size:13.5px;letter-spacing:normal;color:#eccfae;
+    text-shadow:0 0 22px rgba(236,200,160,.35);
+    animation:hintPulse 2.6s ease-in-out infinite;
+    transition:opacity .3s ease;
+  }
+  @keyframes hintPulse{0%,100%{opacity:.42}50%{opacity:1}}
+  #scene.open #envHint{opacity:0;animation:none}
+
+  #paperLayer{
+    position:absolute;inset:0;z-index:6;
+    display:flex;align-items:center;justify-content:center;
+    padding:16px;pointer-events:none;
+    perspective:1000px;
+  }
+  #scene.paperup #paperLayer{pointer-events:auto}
+  #paper{
+    position:relative;text-align:center;
+    width:min(92vw,468px);max-height:88%;
+    padding:30px 22px 24px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    overflow:auto;-webkit-overflow-scrolling:touch;
+    background:
+      radial-gradient(120% 70% at 50% 0%,rgba(255,206,150,.06),transparent 64%),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.010) 0 1px,transparent 1px 3px),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.008) 0 1px,transparent 1px 4px),
+      linear-gradient(176deg,#1c1412,#130e0d 58%,#0e0a09);
+    border:1px solid rgba(255,232,206,.17);
+    border-radius:2px;
+    box-shadow:0 44px 96px rgba(0,0,0,.82),0 0 0 1px rgba(0,0,0,.5),0 0 100px rgba(229,138,168,.055);
+    transform:translateY(4%) rotateX(26deg) scale(.2);
+    opacity:0;
+    transition:transform 1.15s cubic-bezier(.22,.78,.24,1),opacity .45s ease;
+  }
+  #paper:before{
+    content:"";position:absolute;inset:9px;border:1px solid rgba(255,232,206,.06);
+    border-radius:1px;pointer-events:none;
+  }
+  #scene.paperup #paper{transform:none;opacity:1}
+
+  #poemText{
+    margin:0;max-width:34ch;
+    font-size:clamp(15px,4.4vw,20px);
+    line-height:1.75;letter-spacing:normal;
+    color:#f6ece7;white-space:pre-line;
+    text-wrap:balance;
+  }
+  #poemText{font-size:clamp(13.5px,3.9vw,17px);line-height:2.05;letter-spacing:normal}
+  #poemText .pline{display:block}
+  #poemText .w{display:inline-block;opacity:0}
+  #poemText .w.on{animation:lit 1.25s cubic-bezier(.3,.7,.3,1) forwards}
+  @keyframes lit{
+    0%{opacity:0;color:#fff;
+       text-shadow:0 0 2px rgba(255,255,255,.9),0 0 20px rgba(255,255,255,.72),0 0 54px rgba(255,236,214,.42)}
+    40%{opacity:1;color:#fffdf8;
+       text-shadow:0 0 3px rgba(255,255,255,.85),0 0 18px rgba(255,232,200,.58),0 0 46px rgba(255,208,146,.30)}
+    100%{opacity:1;color:#f6e3c4;
+       text-shadow:0 0 1px rgba(255,246,230,.35),0 0 13px rgba(240,196,134,.30),0 0 34px rgba(214,158,104,.16)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #poemText .w{animation-duration:.01s}
+  }
+  #poemTools{
+    position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:7;
+    display:flex;align-items:center;gap:18px;
+    opacity:0;pointer-events:none;transition:opacity 1.2s ease;
+  }
+  #scene.envgone #poemTools{opacity:1;pointer-events:auto}
+
+  .ghost{
+    -webkit-appearance:none;appearance:none;background:none;border:0;
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);padding:8px 10px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:7px;
+    transition:color .3s ease;
+  }
+  .ghost:hover,.ghost:focus-visible{color:#d9c8c1}
+  .ghost svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.4}
+
+  #sound{
+    position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:40;
+    display:inline-flex;align-items:center;gap:9px;
+    padding:13px 19px 13px 14px;border-radius:999px;
+    background:rgba(20,13,13,.88);border:1px solid rgba(255,214,196,.45);
+    -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+    color:#fdf1ea;font-family:var(--serif);font-size:13.5px;letter-spacing:normal;
+    box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 26px rgba(229,138,168,.20);
+    opacity:1;transform:none;pointer-events:auto;
+    transition:opacity .55s ease,transform .55s ease;
+    -webkit-appearance:none;appearance:none;cursor:pointer;
+  }
+  #sound svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;flex:0 0 auto}
+  #sound.pulse{animation:pulse 2.6s ease-in-out infinite}
+  #sound.off{opacity:0;transform:translateY(-8px);pointer-events:none}
+  #scene.envshow #sound,#scene.open #sound{opacity:0;pointer-events:none}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:.9}}
+
+  #scrollHint{
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    font-family:var(--serif);font-size:clamp(16px,4.6vw,19px);letter-spacing:normal;
+    color:#dcc7ba;text-shadow:0 0 20px rgba(0,0,0,.85),0 0 44px rgba(0,0,0,.6);
+    opacity:0;transition:opacity 1.2s ease;pointer-events:none;white-space:nowrap;
+  }
+  #scrollHint.on{opacity:1;animation:bob 3.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,4px)}}
+
+  /* ── act two: moments ────────────────────────────────────── */
+  #moments{background:var(--bg);position:relative;padding:6vh 0 12vh}
+  .moment{
+    max-width:600px;margin:0 auto;
+    min-height:100svh;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    padding:8vh 20px;
+    opacity:0;transform:translateY(22px);
+    transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.2,.7,.3,1);
+  }
+  .moment.in{opacity:1;transform:none}
+  .moment + .moment{margin-top:2vh}
+  .media{
+    position:relative;
+    height:min(54svh,600px);width:auto;max-width:100%;aspect-ratio:4/5;
+    padding:7px;
+    background:rgba(255,255,255,.014);
+    border:1px solid rgba(229,138,168,.17);
+    border-radius:4px;overflow:hidden;
+  }
+  .media img,.media video{width:100%;height:100%;object-fit:cover;display:block;border-radius:2px}
+  /* a photo saved sideways comes back wide: let the frame follow its own shape */
+  .moment .media.wide{height:auto;width:min(100%,620px)}
+  .line:empty{display:none}
+  .media.ph{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+    background:
+      radial-gradient(120% 90% at 50% 0%,rgba(229,138,168,.055),transparent 60%),
+      repeating-linear-gradient(135deg,rgba(255,255,255,.012) 0 12px,transparent 12px 24px),
+      #0a0808;
+    border-style:dashed;border-color:rgba(255,255,255,.09);
+  }
+  .media.ph span{
+    font-family:var(--mono);font-size:10px;letter-spacing:.26em;text-transform:uppercase;
+    color:#6a605c;
+  }
+  .media.ph small{
+    font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#463f3c;
+  }
+  .line{
+    margin:22px auto 0;text-align:center;
+    font-size:clamp(14.5px,4vw,17px);line-height:1.95;color:#ecdfd8;
+    max-width:34ch;white-space:pre-line;
+    padding:15px 18px;
+    background:rgba(255,255,255,.012);
+    border:1px solid rgba(229,138,168,.15);
+    border-radius:3px;
+  }
+  .line.ph{color:#5e5652;font-style:italic;font-size:clamp(13px,3.6vw,15px)}
+
+  #close{
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:34px;padding:12vh 26px 14vh;text-align:right;
+    opacity:0;transform:translateY(14px);
+    transition:opacity 1.4s ease,transform 1.4s cubic-bezier(.2,.7,.3,1);
+  }
+  #close.in{opacity:1;transform:none}
+  #closeText{margin:0;max-width:34ch;font-size:clamp(15.5px,4.1vw,18px);line-height:2.05;color:#f2e6e0;white-space:pre-line;text-align:right;letter-spacing:normal}
+  #closeText.ph{color:#5e5652;font-style:italic;font-size:15px}
+  .rule{width:1px;height:52px;background:linear-gradient(to bottom,transparent,rgba(229,138,168,.4),transparent)}
+  #nameText{
+    margin:6px 0 0;font-family:"Diwan Thuluth","Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif;
+    font-size:clamp(27px,7.4vw,36px);line-height:1.6;color:#f3dcca;letter-spacing:normal;
+    text-shadow:0 0 26px rgba(240,190,150,.22),0 0 70px rgba(220,150,110,.10);
+    opacity:0;transform:translateY(8px);
+    transition:opacity 2.6s ease 1.5s,transform 2.6s cubic-bezier(.2,.7,.3,1) 1.5s;
+  }
+  #close.in #nameText{opacity:1;transform:none}
+
+  @media (prefers-reduced-motion:reduce){
+    #scene.resting #film{animation:none}
+    .moment,#close{transition-duration:.01s}
+  }
+  /* Arabic never sits in the mono face and never carries tracking:
+     letter-spacing splits the joins and the word reads broken. */
+  [dir="rtl"],.line{
+    font-family:var(--serif);
+    letter-spacing:normal;
+    text-transform:none;
+  }
+
+  /* wider screens: film left, code right */
+  @media (min-aspect-ratio:1/1){
+    #scene{flex-direction:row}
+    #stage{flex:1 1 auto}
+    #bottom{height:auto;flex:0 0 40%;max-width:520px;align-self:stretch}
+    #scene.final #bottom{height:auto;flex-basis:0;max-width:0}
+    #code{font-size:clamp(9px,1.05vw,13px);padding:18px 22px}
+    #paper{width:min(84vw,520px)}
+  }
+  #tapstart{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:rgba(5,5,5,.42)}
+  #tapstart .btn{animation:tappulse 2.6s ease-in-out infinite;box-shadow:0 16px 48px rgba(0,0,0,.6),0 0 0 7px rgba(229,138,168,.09)}
+  @keyframes tappulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  @media (prefers-reduced-motion: reduce){ #tapstart .btn{animation:none} }
+  #tapstart.on{display:grid}
+  #tapstart .btn{display:flex;align-items:center;gap:12px;padding:16px 28px;border-radius:999px;border:1.5px solid rgba(229,138,168,.62);background:rgba(26,19,22,.95);color:#ffeade;font-size:clamp(16px,4.8vw,19px);font-weight:700;line-height:1.5;letter-spacing:normal;font-family:"Al Nile","Geeza Pro","Noto Naskh Arabic","Times New Roman",serif}
+  #tapstart .tri{width:0;height:0;border-left:14px solid #e58aa8;border-top:9px solid transparent;border-bottom:9px solid transparent;display:block}
+
+  /* plain audio: three native players behind one small button */
+  #audiopanel{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;
+    flex-direction:column;gap:10px;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+    background:rgba(12,9,10,.975);border-top:1px solid rgba(229,138,168,.42);
+    box-shadow:0 -18px 50px rgba(0,0,0,.65);
+  }
+  #audiopanel.on{display:flex}
+  #audiopanel .arow{display:flex;align-items:center;gap:10px}
+  #audiopanel .arow span{flex:0 0 82px;font-family:var(--serif);font-size:13px;color:#e7d6d0;direction:rtl;text-align:right}
+  #audiopanel audio{flex:1 1 auto;width:100%;height:34px;min-width:0}
+  #audclose{align-self:flex-start;margin-top:2px;padding:7px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#cfc3bd;font-family:var(--serif);font-size:13px}
+</style>
+</head>
+<body>
+
+<section id="scene">
+  <div id="stage">
+    <video id="film" src="film2.mp4" poster="poster.jpg" muted playsinline webkit-playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>
+    <div id="tapstart" class="on" dir="rtl" lang="ar"><div class="btn"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:#e58aa8;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#e58aa8" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg><span>دوس للصوت</span></div></div>
+    <button id="sound" type="button" aria-label="اضغط للصوت">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <span dir="rtl" lang="ar">اضغط للصوت</span>
+    </button>
+  </div>
+
+  <div id="bottom">
+    <div id="code" aria-hidden="true"></div>
+  </div>
+
+  <div id="veil"></div>
+
+  <div id="envelopeLayer">
+    <div class="envbox">
+      <button id="envelope" type="button" aria-label="اضغط هنا">
+        <span class="env-body"></span>
+        <span class="env-flap"></span>
+        <span class="env-seal"></span>
+      </button>
+      <span id="envHint" dir="rtl" lang="ar">اضغط هنا</span>
+    </div>
+  </div>
+
+  <div id="paperLayer">
+    <div id="paper">
+      <p id="poemText" dir="rtl" lang="ar"></p>
+    </div>
+  </div>
+
+  <div id="poemTools">
+    <button id="again" class="ghost" type="button" dir="rtl" lang="ar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3.6V9h-5.4"/></svg>
+      شوفها تاني
+    </button>
+  </div>
+
+  <div id="scrollHint" dir="rtl" lang="ar">اسحب لتحت</div>
+</section>
+
+<section id="moments"></section>
+
+<section id="close">
+  <div class="rule"></div>
+  <p id="closeText" dir="rtl" lang="ar"></p>
+  <p id="nameText" dir="rtl" lang="ar"></p>
+</section>
+
+<div id="audiopanel" dir="rtl" lang="ar">
+  <div class="arow"><span>موسيقى الورد</span><audio id="song" src="music_bed.mp3" loop preload="auto" controls playsinline></audio></div>
+  <div class="arow"><span>الشعر</span><audio id="poem" src="poem_voice.m4a" preload="auto" controls playsinline></audio></div>
+  <div class="arow"><span>صوتي</span><audio id="voice" src="voice.m4a" preload="auto" controls playsinline></audio></div>
+  <button id="audclose" type="button">قفل</button>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   HIS WORDS — edit only this block.
+   Set src to a file next to index.html (e.g. "moments/01.jpg")
+   to replace a placeholder. Leave src empty to keep the placeholder.
+   ══════════════════════════════════════════════════════════════ */
+const AUDIO = {
+  poem: "poem_voice.m4a",
+  moments: ["voice.m4a"],   // his one recording carries all four photos
+  closing: ""               // no separate closing clip: his recording ends the page
+};
+
+const TEXT = {
+  poem: [
+    "انتي أجمل من تفاصيل العمر",
+    "وانتي أجمل ما بها الدنيا عبر",
+    "ما لعيني في هوى غيرك نظر",
+    "وما لعيني في هوى غيرك شعر",
+    "إلْيا حضرتي غاب عنا القمر",
+    "حتى القمر في حسنك أصلاً منبهر",
+    "انتي قصيدة عشتها صوت وصور",
+    "يا أجمل قصيدة عاشت بوسط الخبر"
+  ],
+
+  moments: [
+    { type:"photo", src:"01.jpg", ratio:"1170/1517",
+      line:"" },
+    { type:"photo", src:"02.jpg", ratio:"1169/1965",
+      line:"" },
+    { type:"photo", src:"03.jpg", ratio:"1170/2001",
+      line:"" },
+    { type:"photo", src:"04.jpg", ratio:"1170/1474",
+      line:"" }
+  ],
+
+  closing: "",
+
+  name: "مريم"
+};
+
+/* ══════════════════════════════════════════════════════════════ */
+
+(function(){
+  const $ = s => document.querySelector(s);
+  const scene = $('#scene'), film = $('#film'), codeEl = $('#code'),
+        poemText = $('#poemText'), tools = $('#poemTools'),
+        hint = $('#scrollHint'), song = $('#song'), soundBtn = $('#sound'),
+        againBtn = $('#again'), momentsEl = $('#moments'), closeEl = $('#close'),
+        envelope = $('#envelope'), panel = $('#audiopanel'), audClose = $('#audclose');
+
+  /* ── the source, typed in step with the render ───────────── */
+  const BLOCKS = [
+    { a:0.10, b:1.15, lines:[
+      "# tulip_bouquet.py   1080x1920   30 fps",
+      "PAPER_TIMES = (0.00, 0.42)",
+      "def _paper(self):",
+      "    fold = sin(a*9 + 1.4*layer) + .5*sin(a*16 + 2)",
+      "    r = 0.30 + 2.35 * q**0.80 + 0.14*lip",
+      "    color = mix(PAPER_DARK, PAPER_LIGHT, tone)",
+      "    self._add(grid, 0, sheet_normals(grid), color)"
+    ]},
+    { a:1.15, b:2.15, lines:[
+      "TULIP_TIMES = (0.14, 0.88)",
+      "def _tulip(self, k, base):",
+      "    path = self._stem(base, 0.055, STEM_COLOR, STEM_M)",
+      "    axis = normalize(path[-1] - path[-6] + jitter)",
+      "    frame = flower_frame(axis, rng.uniform(0, TAU))",
+      "    opened = closed + loose * (open - closed)",
+      "    for ring, rad in enumerate(profile):",
+      "        petal = polyval(polyfit(knots, profile, 4), s)"
+    ]},
+    { a:2.15, b:2.95, lines:[
+      "SPRAY_TIMES = (0.26, 0.92)",
+      "for k in range(SPRAY_COUNT):",
+      "    lift = 0.75 + 0.35*rng.random() if z < -0.3",
+      "    for b in range(BLOSSOMS_PER_SPRAY):",
+      "        color = BLOSSOM_COLORS[b % 4]"
+    ]},
+    { a:2.95, b:3.75, lines:[
+      "RIBBON_TIMES = (0.62, 0.97)",
+      "def _ribbon(self):",
+      "    band = surface_grid(.40*sin(a), .13*h, .40*cos(a))",
+      "    for sign in (-1, 1):",
+      "        loop = bezier([(0,0,0), (sign*1.25,.95,.20),",
+      "                       (sign*1.75,-.70,.34), (0,0,.10)], 80)",
+      "        self._add(0, grid, sheet_normals(grid), tone)"
+    ]},
+    { a:3.75, b:4.45, lines:[
+      "BLOOM_TIMES = (0.52, 1.00)",
+      "PETAL_COUNT, FALLING_PETALS = 190, 30",
+      "theta = TAU * VORTEX_TURNS * t + i * TAU / ARMS",
+      "petal = petal_frame(theta) * smoothstep(0, .2, t)"
+    ]},
+    { a:4.45, b:9.60, lines:[
+      "def render(self, phase, t):",
+      "    ids, pos, opened, fresh, bloom = positions(t, phase)",
+      "    cell, depth, inside = self._cells(pos)",
+      "    near = self._nearest(cell[inside], depth[inside])",
+      "    front = depth <= near[cell] + 0.045",
+      "    nrm = normalize(nrm_closed + (nrm_open - nrm_closed)*opened)",
+      "    shade = self._shade(ids, pos, nrm, phase)",
+      "    shade = shade + GLOW_COLOR * fresh[:, None]",
+      "    color = bincount(cell, shade) / count",
+      "",
+      "def _shade(self, ids, pos, nrm, phase):",
+      "    view = normalize(CAMERA - pos)",
+      "    facing = einsum('ij,ij->i', nrm, view)",
+      "    diffuse = max((nrm @ KEY_LIGHT + 0.30) / 1.30, 0)",
+      "    mirror = max(nrm @ normalize(KEY_LIGHT + view), 0)",
+      "    sun = smoothstep(-.35, .35, sin(across*1.55 + .9))",
+      "    light = (ambient + (1.12-ambient)*diffuse)",
+      "    color = self.color[ids] * light * mix(SHADE, SUN)",
+      "    return color + 255*shine*sun*mirror**20"
+    ]},
+    { a:9.60, b:13.30, lines:[
+      "def draw(self, seconds):",
+      "    phase = TAU * (seconds - INTRO) / LOOP",
+      "    color, material, bloom = self.scene.render(phase, t)",
+      "    light = color @ array([0.30, 0.59, 0.11])",
+      "    token = material*3 + (light>52) + (light>118)",
+      "    char = tokens[token, (cols + 5*rows) % len]",
+      "    char[light < 6] = blank",
+      "    pixels = atlas[char.T].reshape(grid_size)",
+      "    mask.blit(tint, (0,0), special_flags=BLEND_RGB_MULT)",
+      "    canvas.blit(mask, (0,0), special_flags=BLEND_RGB_MAX)",
+      "    self._draw_rays(phase, t)",
+      "    self._draw_dust(phase, t, material)",
+      "    self._draw_hud(bloom, int((char != blank).sum()))"
+    ]},
+    { a:13.30, b:14.60, lines:[
+      "if __name__ == '__main__':",
+      "    pygame.init()",
+      "    run_export(width, height, 'social')",
+      "# 15 seconds, once, for one person"
+    ]}
+  ];
+
+  const KEY = new Set(("def for in if return class import while with as else elif "
+    +"from not and or is None True False lambda yield").split(" "));
+
+  function tokenize(line){
+    const out=[]; let i=0;
+    while(i<line.length){
+      const rest=line.slice(i);
+      let m;
+      if(rest[0]==='#'){
+        out.push([rest,'cm']); break;
+      } else if((m=rest.match(/^(['"])(?:\\.|(?!\1).)*\1/))){
+        out.push([m[0],'st']); i+=m[0].length;
+      } else if((m=rest.match(/^\d+\.?\d*(e-?\d+)?/))){
+        out.push([m[0],'nm']); i+=m[0].length;
+      } else if((m=rest.match(/^[A-Za-z_][A-Za-z0-9_]*/))){
+        const w=m[0];
+        const after=line.slice(i+w.length);
+        let cls='pl';
+        if(KEY.has(w)) cls='kw';
+        else if(after[0]==='(') cls='fn';
+        else if(/^[A-Z0-9_]+$/.test(w)) cls='nm';
+        out.push([w,cls]); i+=w.length;
+      } else if((m=rest.match(/^[=+\-*/%@<>!&|^~]+/))){
+        out.push([m[0],'op']); i+=m[0].length;
+      } else {
+        out.push([rest[0],'pl']); i+=1;
+      }
+    }
+    return out;
+  }
+
+  // flatten every character with its reveal time
+  const chars=[]; const lineStarts=[];
+  BLOCKS.forEach(bl=>{
+    const n = bl.lines.join("").length || 1;
+    const span = Math.max(0.2, bl.b-bl.a);
+    let k=0;
+    bl.lines.forEach(line=>{
+      lineStarts.push(chars.length);
+      const toks = tokenize(line);
+      toks.forEach(([txt,cls])=>{
+        for(const ch of txt){
+          const at = bl.a + span*Math.pow(k/n, 0.92);
+          chars.push({ch, cls, at}); k++;
+        }
+      });
+      chars.push({ch:"\n", cls:"pl", at: bl.a + span*Math.pow(k/n,0.92)}); k++;
+    });
+  });
+
+  // build DOM: one div per line, one span per char
+  const lineEls=[];
+  (function build(){
+    const frag=document.createDocumentFragment();
+    let cur=document.createElement('div'); cur.className='ln';
+    chars.forEach(c=>{
+      if(c.ch==='\n'){ frag.appendChild(cur); lineEls.push(cur); cur=document.createElement('div'); cur.className='ln'; return; }
+      const s=document.createElement('span');
+      s.className='c '+(c.cls||'pl'); s.textContent = c.ch===' ' ? '\u00a0' : c.ch;
+      cur.appendChild(s);
+    });
+    if(cur.childNodes.length) { frag.appendChild(cur); lineEls.push(cur); }
+    codeEl.appendChild(frag);
+  })();
+
+  const allChars = codeEl.querySelectorAll('.c');
+  let shown=-1;
+
+  function revealCode(upto){
+    let n=0;
+    // binary search on time
+    let lo=0, hi=chars.length;
+    while(lo<hi){ const mid=(lo+hi)>>1; if(chars[mid].at<=upto) lo=mid+1; else hi=mid; }
+    n=Math.min(lo, allChars.length);
+    if(n===shown) return;
+    if(n<shown){ for(let i=n;i<shown;i++) allChars[i].classList.remove('v'); shown=n; }
+    for(let i=Math.max(shown,0);i<n;i++) allChars[i].classList.add('v');
+    shown=n;
+    // scroll to the last visible line
+    let li=0;
+    for(let i=0;i<lineStarts.length;i++) if(lineStarts[i]<=n) li=i; else break;
+    const el=lineEls[li];
+    if(el){
+      const over = el.offsetTop + el.offsetHeight - codeEl.clientHeight + 14;
+      if(over>0) codeEl.scrollTop = over;
+    }
+  }
+
+  /* ── poem: words bloom white, settle warm gold ──────────── */
+  const POEM_SECONDS = 25;          // fallback cadence, only if the recitation cannot play
+  const WORD_STEP = 0.235;
+  const poemLines = Array.isArray(TEXT.poem) ? TEXT.poem : String(TEXT.poem||"").split(/\n+/);
+  const words = [];
+  (function buildPoem(){
+    poemLines.forEach(line => {
+      const d = document.createElement('span');
+      d.className = 'pline';
+      line.split(/\s+/).filter(Boolean).forEach(w => {
+        const sp = document.createElement('span');
+        sp.className = 'w'; sp.textContent = w;
+        words.push(sp); d.appendChild(sp);
+        d.appendChild(document.createTextNode('\u00a0'));
+      });
+      poemText.appendChild(d);
+    });
+  })();
+  let lit = 0;
+  function lightWords(k){
+    k = Math.min(k, words.length);
+    for (let i = lit; i < k; i++) words[i].classList.add('on');
+    if (k > lit) lit = k;
+  }
+
+  /* Where each line actually starts in poem_voice.m4a, measured from the
+     recording. Inside a line its words are spread evenly to the next start,
+     so the last word of a line lands just before the next line begins. */
+  const LINE_AT = [0.00, 3.52, 5.92, 8.10, 11.00, 13.16, 14.64, 18.30];
+  const VERSE_END = 20.84;          // after this the recording is music only
+  const wordAt = [];
+  (function timeWords(){
+    poemLines.forEach((line, li) => {
+      const n = line.split(/\s+/).filter(Boolean).length || 1;
+      const a = (li < LINE_AT.length) ? LINE_AT[li] : VERSE_END - 0.6;
+      const b = (li + 1 < LINE_AT.length) ? LINE_AT[li + 1] : VERSE_END;
+      for (let k = 0; k < n; k++) wordAt.push(a + (b - a) * (k / n));
+    });
+  })();
+  function wordsSpoken(t){
+    if(t <= 0) return 1;
+    let k = 0;
+    while(k < wordAt.length && wordAt[k] <= t) k++;
+    return k;
+  }
+
+  /* ── moments + closing ──────────────────────────────────── */
+  (function buildMoments(){
+    (TEXT.moments||[]).forEach((m,idx)=>{
+      const sec=document.createElement('section'); sec.className='moment';
+      const box=document.createElement('div');
+      if(m.src){
+        box.className='media';
+        if(m.wide) box.classList.add('wide');
+        if(m.ratio) box.style.aspectRatio=m.ratio;
+        if(m.type==='video'){
+          const v=document.createElement('video');
+          v.src=m.src; v.muted=true; v.playsInline=true; v.loop=true; v.autoplay=true; v.setAttribute('playsinline','');
+          box.appendChild(v);
+        }else{
+          const img=document.createElement('img'); img.src=m.src; img.alt=''; img.loading='lazy';
+          box.appendChild(img);
+        }
+      }else{
+        box.className='media ph';
+        box.setAttribute('data-slot', String(idx+1));
+        const s=document.createElement('span'); s.textContent = m.type==='video' ? 'video clip' : 'photo';
+        const sm=document.createElement('small'); sm.textContent='placeholder';
+        box.appendChild(s); box.appendChild(sm);
+      }
+      const p=document.createElement('p');
+      p.className='line'+(m.src?'':' ph'); p.setAttribute('dir','auto'); p.textContent=m.line||"";
+      sec.appendChild(box); sec.appendChild(p);
+      momentsEl.appendChild(sec);
+    });
+
+    const ct=document.getElementById('closeText');
+    ct.textContent = TEXT.closing||"";
+    if(!TEXT.closing) ct.style.display='none';
+    const nt=document.getElementById('nameText');
+    nt.textContent = TEXT.name||"";
+  })();
+
+  const momentEls = Array.prototype.slice.call(document.querySelectorAll('.moment'));
+
+  /* One voice element carries every clip of his. A phone unlocks one media
+     element per gesture, so this is the one the first tap arms; the poem
+     recitation is the other. Nothing here is ever quietened. */
+  const voice = document.getElementById('voice');
+  voice.preload = 'auto';
+  voice.addEventListener('ended', ()=>{ clearInterval(liftWatch); if(!song.paused) bedTo(BED); });
+  let voiceSrc = AUDIO.moments[0] || '';
+  if(voiceSrc) voice.src = voiceSrc;
+  let currentClip = '';
+  let voiceStarted = false;
+  try{ voice.pause(); voice.currentTime = 0; }catch(_){}
+
+  function startClip(src, force){
+    if(!src) return;
+    if(src === currentClip && !force) return;
+    currentClip = src;
+    try{
+      if(src !== voiceSrc){ voiceSrc = src; voice.src = src; }
+      voice.currentTime = 0;
+    }catch(_){}
+    clipLive = false;
+    voiceStarted = true;
+    const p = voice.play();
+    ensureMusic();                      // the bed keeps running under his voice
+    bedTo(BED_UNDER);
+    watchLift();
+    if(p && p.then) p.then(()=>{
+      clipLive = true;
+      bedTo(BED_UNDER);                 // it stays down for the whole clip
+      hidePill();
+    }).catch(()=>{
+      clipLive = false;
+      if(!song.paused) bedTo(BED);
+      showArm();
+    });
+  }
+  function stopClip(){
+    currentClip = '';
+    clipLive = false;
+    clearInterval(liftWatch);
+    try{ voice.pause(); voice.currentTime = 0; }catch(_){}
+    if(!song.paused) bedTo(BED);
+  }
+  function showArm(){
+    soundBtn.classList.remove('off');
+    soundBtn.classList.add('pulse');
+  }
+  function hidePill(){
+    soundBtn.classList.remove('pulse');
+  }
+
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      e.target.classList.add('in');
+      if(e.target.classList.contains('moment')){
+        const i = momentEls.indexOf(e.target);
+        if(i >= 0) startClip(AUDIO.moments[i]);
+      } else if(e.target.id==='close'){
+        startClip(AUDIO.closing);
+        try{ bedTo(BED); const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+      }
+      io.unobserve(e.target);
+    });
+  },{rootMargin:'-8% 0px -12% 0px',threshold:.08});
+  document.querySelectorAll('.moment,#close').forEach(el=>io.observe(el));
+
+  /* ── the narration carries the photos ────────────────────
+     One recording over four photos: each photo comes up when his
+     voice reaches its line. Times measured on voice.m4a (the dips
+     between his phrases at 10.3s, 22.7s and 33.2s). */
+  const BEATS = [0.40, 10.30, 22.70, 33.20];
+  let beatAt = -1;
+  voice.addEventListener('timeupdate', ()=>{
+    if(!envGone) return;
+    const t = voice.currentTime;
+    let k = -1;
+    for(let i = 0; i < BEATS.length; i++){ if(t >= BEATS[i]) k = i; }
+    if(k > beatAt){
+      beatAt = k;
+      const el = momentEls[k];
+      if(el){
+        const r = el.getBoundingClientRect();
+        const onScreen = r.top > -innerHeight*0.3 && r.bottom < innerHeight*1.3;
+        if(!onScreen) glide(el,'center');
+      }
+    }
+  });
+  voice.addEventListener('ended', ()=>{
+    if(!envGone) return;
+    beatAt = BEATS.length;
+    glide(closeEl,'start');
+  });
+
+  /* the film scene has the floor again: nothing of his keeps playing */
+  const sceneIO=new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting && e.intersectionRatio > 0.55) stopClip(); });
+  },{threshold:[0,.55,1]});
+  sceneIO.observe(scene);
+
+  /* ── clock ──────────────────────────────────────────────── */
+  const FINAL_AT = 14.35;          // the source panel retires as the film lands
+  let FILM_END = 15.9;             // tightened to the real duration once it is known
+  let t0=0, running=false, raf=0;
+
+  const params=new URLSearchParams(location.search);
+  const jump=parseFloat(params.get('t')||"0")||0;
+
+  function frame(){
+    if(!running) return;
+    const e=(performance.now()-t0)/1000;
+    revealCode(e);
+    if(e>=FINAL_AT && !scene.classList.contains('final')){
+      scene.classList.add('final');
+      setTimeout(()=>scene.classList.add('resting'),1500);
+    }
+    if(e>=FILM_END) showEnvelope();
+    if(e<FILM_END+1.4) raf=requestAnimationFrame(frame);
+  }
+
+  /* ── the bouquet holds, the envelope arrives ─────────────── */
+  let envShown=false, envOpen=false, envGone=false,
+      verseStarted=false, verseDone=false, verseT0=0, verseRaf=0,
+      poemAudioActive=false, foldTimer=0;
+
+  function showEnvelope(){
+    if(envShown) return;
+    envShown=true;
+    try{ film.pause(); }catch(_){}
+    scene.classList.add('resting','envshow');
+  }
+
+  function openEnvelope(){
+    if(envOpen || !envShown) return;
+    envOpen=true;
+    lockScroll(true);
+    scene.classList.add('open');
+    setTimeout(()=>scene.classList.add('paperup'), 560);
+    setTimeout(()=>startVerse(), 1400);
+  }
+
+  /* the verse is typed against the recitation itself */
+  function startVerse(){
+    if(verseStarted) return;
+    verseStarted=true;
+    try{ ensureMusic(); bedTo(BED_POEM); }catch(_){}   // the bed stays under the recitation
+    try{ poemAudio.currentTime=0; }catch(_){}
+    poemAudioActive=false;
+    const p=poemAudio.play();
+    if(p&&p.then) p.then(()=>{ poemAudioActive=true; }).catch(()=>{ poemAudioActive=false; });
+    verseT0=performance.now();
+    lightWords(1);                          // the first word lands with the first breath
+    tickVerse();
+  }
+
+  function tickVerse(){
+    cancelAnimationFrame(verseRaf);
+    const d=poemAudio.duration;
+    const t = (poemAudioActive && isFinite(d) && d>0.5)
+      ? poemAudio.currentTime
+      : (performance.now()-verseT0)/1000;
+    lightWords(wordsSpoken(t));
+    if(t >= VERSE_END || lit >= words.length){ finishVerse(); return; }
+    verseRaf=requestAnimationFrame(tickVerse);
+  }
+
+  function finishVerse(){
+    if(verseDone) return;
+    verseDone=true;
+    cancelAnimationFrame(verseRaf);
+    lightWords(words.length);
+    try{ fadeOutAndPause(poemAudio, 900); }catch(_){}   // no loud tail under his voice
+    try{ bedTo(BED); const p = song.play(); if(p && p.catch) p.catch(()=>{}); }catch(_){}
+    clearTimeout(foldTimer);
+    foldTimer=setTimeout(foldPaper, 2600);   // a breath on the finished verse
+  }
+
+  function foldPaper(){
+    if(!verseDone || envGone) return;
+    scene.classList.remove('paperup');                    // the sheet folds shut the way it opened
+    setTimeout(()=>scene.classList.remove('open'), 240);  // then the flap closes over it
+    setTimeout(()=>{
+      envGone=true;
+      try{ poemAudio.pause(); }catch(_){}
+      scene.classList.add('envgone');
+      scene.classList.remove('envshow');
+      lockScroll(false);
+      tapArmed=true;
+      hint.classList.add('on');                           // the moments begin here
+      try{ bedTo(BED); const p=song.play(); if(p&&p.catch) p.catch(()=>{}); }catch(_){}
+    }, 1450);
+  }
+
+  /* ── tap a beat forward, alongside the scroll ────────────── */
+  let tapArmed=false;
+
+  function activeMoment(){
+    let best=-1, bestD=Infinity;
+    momentEls.forEach((el,i)=>{
+      const r=el.getBoundingClientRect();
+      const d=Math.abs((r.top+r.bottom)/2 - innerHeight/2);
+      if(d<bestD){ bestD=d; best=i; }
+    });
+    return best;
+  }
+
+  function glide(el, block){
+    try{ el.scrollIntoView({behavior:'smooth',block:block||'center'}); }
+    catch(_){ el.scrollIntoView(); }
+  }
+
+  document.addEventListener('click', e=>{
+    if(!tapArmed) return;
+    if(e.target.closest && e.target.closest('button,a,audio,#audiopanel')) return;
+    const mTop = momentsEl.getBoundingClientRect().top;
+    const cTop = closeEl.getBoundingClientRect().top;
+    if(cTop < innerHeight*0.6) return;            // the letter has the floor
+    if(mTop > innerHeight*0.55){
+      if(momentEls[0]) startClip(AUDIO.moments[0]);
+      glide(momentEls[0]||momentsEl,'start');
+      return;
+    }
+    const i = activeMoment();
+    const next = momentEls[i+1];
+    if(next){ beatAt = Math.max(beatAt, i+1); startClip(AUDIO.moments[i+1]); glide(next,'center'); }
+    else { startClip(AUDIO.closing); glide(closeEl,'start'); }
+  }, false);
+
+  function lockScroll(on){
+    document.documentElement.classList.toggle('lock', !!on);
+    document.body.classList.toggle('lock', !!on);
+  }
+
+  function start(){
+    cancelAnimationFrame(raf); cancelAnimationFrame(verseRaf); clearTimeout(foldTimer);
+    t0=performance.now()-jump*1000; running=true;
+    scene.classList.remove('final','resting','envshow','open','paperup','envgone');
+    envShown=false; envOpen=false; envGone=false;
+    verseStarted=false; verseDone=false; poemAudioActive=false;
+    lockScroll(false);
+    codeEl.scrollTop=0; shown=-1;
+    Array.prototype.forEach.call(allChars,c=>c.classList.remove('v'));
+    lit=0; words.forEach(w=>w.classList.remove('on')); beatAt=-1; voiceStarted=false;
+    tools.classList.remove('on'); hint.classList.remove('on');
+    try{ poemAudio.pause(); poemAudio.currentTime=0; }catch(_){}
+    stopClip();
+    try{ film.currentTime=0; }catch(_){}
+    try{ song.currentTime=0; }catch(_){}
+    filmStart();
+    frame();
+  }
+
+  /* ── sound ──────────────────────────────────────────────── */
+  const poemAudio = document.getElementById('poem');
+  poemAudio.preload='auto';
+  poemAudio.addEventListener('ended',()=>{ if(verseStarted) finishVerse(); });
+
+  function armAll(){
+    [poemAudio, voice].forEach(a=>{
+      if(!a) return;
+      try{
+        const pr = a.play();
+        a.pause(); a.currentTime = 0;
+        if(pr && pr.catch) pr.catch(()=>{});
+      }catch(_){}
+    });
+  }
+  let audioOn=false, audioTried=false;
+  const BED = 0.22;          // the tulip music everywhere: a background bed
+  const BED_UNDER = 0.06;    // and under his voice: a quiet bed, never gone
+  const BED_POEM = 0.09;     // and under the recitation: present, but underneath
+
+  /* The music and his voice each get a GainNode instead of the elements'
+     own volume, which iOS Safari and Android Chrome ignore or pin. The bed
+     sits at 0.07 of his voice (0.015 while he speaks) on every device; the
+     elements' volume is pinned to 1 so nothing double-applies. */
+  /* ── plain elements, no audio graph ─────────────────────────
+     Each file plays through its own <audio> element at its own full level,
+     and the music file itself is already mixed down to bed level. Nothing
+     here touches the volume API (iOS ignores it) or an AudioContext (which
+     can sit suspended and swallow every element it owns). */
+  function bedSet(){}
+  function bedTo(){}
+  function bedNow(){ return 1; }
+  let liftWatch = 0;
+  let clipLive = false;
+  function watchLift(){}
+  function fadeOutAndPause(a){ try{ a.pause(); }catch(_){} }
+  function ensureMusic(){
+    try{
+      if(song.paused){ const p = song.play(); if(p && p.catch) p.catch(()=>{}); }
+    }catch(_){}
+  }
+  function openPanel(){ try{ panel.classList.add('on'); }catch(_){} }
+  function syncSound(){
+    const e=(performance.now()-t0)/1000;
+    try{ if(song.readyState>=1 && Math.abs(song.currentTime-e)>0.35 && e<15) song.currentTime=Math.min(e,15.01); }catch(_){}
+    let p=null;
+    try{ p = song.play(); }catch(_){ p = null; }
+    if(p && p.then){
+      p.then(()=>{ audioOn=true; hidePill(); hideTapStart(); })
+       .catch(()=>{ audioOn=false; showArm(); openPanel(); });
+    }else{
+      audioOn=true; hidePill(); hideTapStart();
+    }
+    audioTried=true;
+    setTimeout(()=>{ if(audioTried && song.paused){ audioOn=false; showArm(); openPanel(); } }, 1800);
+  }
+  try{ window.__a = ()=>({
+      music:{paused:song.paused, t:+song.currentTime.toFixed(2), dur:song.duration, ready:song.readyState, vol:song.volume, err:song.error?song.error.code:0},
+      poem:{paused:poemAudio.paused, t:+poemAudio.currentTime.toFixed(2), dur:poemAudio.duration, ready:poemAudio.readyState},
+      voice:{paused:voice.paused, t:+voice.currentTime.toFixed(2), dur:voice.duration, ready:voice.readyState},
+      lit:lit, verseStarted:verseStarted, voiceStarted:voiceStarted, audioOn:audioOn, panel:panel.classList.contains('on')
+  }); }catch(_){}
+  function wake(){
+    armAll();
+    syncSound();
+    hideTapStart();
+    filmStart();
+    window.removeEventListener('pointerdown',wake,true);
+    window.removeEventListener('touchstart',wake,true);
+    window.removeEventListener('keydown',wake,true);
+  }
+  window.addEventListener('pointerdown',wake,true);
+  window.addEventListener('touchstart',wake,{capture:true,passive:true});
+  window.addEventListener('keydown',wake,true);
+  soundBtn.addEventListener('click',e=>{
+    e.stopPropagation();
+    openPanel();
+    syncSound();
+    try{ if(verseStarted && !verseDone && poemAudio.paused) poemAudio.play().catch(()=>{}); }catch(_){}
+    try{ if(voiceStarted && voice.paused) voice.play().catch(()=>{}); }catch(_){}
+  });
+  audClose.addEventListener('click',e=>{ e.stopPropagation(); panel.classList.remove('on'); });
+  envelope.addEventListener('click',e=>{ e.stopPropagation(); openEnvelope(); });
+
+  againBtn.addEventListener('click',e=>{ e.stopPropagation(); start(); syncSound(); });
+
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){ song.pause(); }
+    else if(audioOn && (!verseStarted || verseDone)){ song.play().catch(()=>{}); }
+  });
+
+  /* ── go ─────────────────────────────────────────────────── */
+  function boot(){
+    if(isFinite(film.duration) && film.duration>1) FILM_END=film.duration+0.35;
+    start();
+    if(document.hidden) return;
+  }
+  film.addEventListener('ended',()=>{ showEnvelope(); });
+  /* paint at once: the poster still holds while the first bytes land, and
+     the film starts the moment it can play instead of waiting on a full buffer */
+  boot();
+  film.addEventListener('loadeddata',()=>{
+    if(isFinite(film.duration) && film.duration>1) FILM_END=film.duration+0.35;
+  },{once:true});
+  /* iOS only autoplays a video that is muted and playsinline, and it can still
+     refuse the first programmatic play() until a gesture. The old code called
+     play() once, swallowed the rejection, and retried on two timers - so one
+     refusal left the flower frozen on its poster for the whole intro.
+     Now every attempt re-asserts the flags, and a tap anywhere starts it. */
+  function filmStart(){
+    try{
+      film.muted = true; film.defaultMuted = true; film.playsInline = true;
+      film.setAttribute('muted',''); film.setAttribute('playsinline','');
+      film.setAttribute('webkit-playsinline','');
+      if(!running || document.hidden || envShown) return;
+      if(film.paused){
+        if(film.readyState === 0){ try{ film.load(); }catch(_){} }
+        const p = film.play(); if(p && p.catch) p.catch(()=>{});
+      }
+    }catch(_){}
+  }
+  ['loadedmetadata','loadeddata','canplay','canplaythrough','playing','stalled','waiting','suspend']
+    .forEach(ev=>film.addEventListener(ev,()=>{ if(film.paused) filmStart(); }));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) filmStart(); });
+  window.addEventListener('pageshow',()=>filmStart());
+  window.addEventListener('focus',()=>filmStart());
+  [0,120,400,900,1600,2600,4000,6000,9000].forEach(ms=>setTimeout(filmStart,ms));
+  window.addEventListener('pointerdown',filmStart,true);
+  window.addEventListener('touchstart',filmStart,{capture:true,passive:true});
+  window.addEventListener('click',filmStart,true);
+  window.addEventListener('keydown',filmStart,true);
+  /* the name comes up on its own: the letter section gets its class and the
+     name is forced visible as soon as the end of the page is reached - by
+     scroll, by a tap, or on a timer. Nothing here waits on the film. */
+  (function(){
+    const nm=document.getElementById('nameText'), cl=document.getElementById('close');
+    if(!nm || !cl) return;
+    let shown=false;
+    function reveal(){
+      if(shown) return;
+      const atEnd = (scrollY + innerHeight) >= (document.body.scrollHeight - 48);
+      const r = cl.getBoundingClientRect();
+      const inSight = r.top < innerHeight*0.9;
+      if(!atEnd && !inSight) return;
+      shown=true;
+      cl.classList.add('in');
+      nm.style.transitionDelay='0.6s';
+      nm.style.opacity='1';
+      nm.style.transform='none';
+    }
+    addEventListener('scroll',reveal,{passive:true});
+    addEventListener('touchend',reveal,{passive:true});
+    addEventListener('resize',reveal);
+    setInterval(reveal,700);
+  })();
+  /* Some iOS browsers - the in-app ones especially - refuse every play() until
+     the page has been tapped. When that happens the film sits on its poster and
+     the page looks dead. So: if the film is not moving a moment after load, put
+     a plain tap target over it; that tap starts the film and unlocks the sound
+     in the same gesture. */
+  const tapStart=document.getElementById('tapstart');
+  function hideTapStart(){ if(tapStart) tapStart.classList.remove('on'); }
+  function showTapStart(){ try{ if(tapStart && running && !envShown && !audioOn){ tapStart.classList.add('on'); hidePill(); } }catch(_){} }
+  film.addEventListener('playing',hideTapStart);
+  song.addEventListener('playing',hideTapStart);
+  setTimeout(showTapStart,700);
+  setTimeout(showTapStart,2600);
+  if(tapStart) tapStart.addEventListener('click',e=>{
+    e.stopPropagation();
+    hideTapStart();
+    try{ syncSound(); }catch(_){}
+    filmStart();
+    setTimeout(()=>{ filmStart(); if(!film.paused) hideTapStart(); },260);
+  });
+  window.addEventListener('resize',()=>{});
+})();
+</script>
+</body>
+</html>
