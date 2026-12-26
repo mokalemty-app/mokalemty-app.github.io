@@ -430,89 +430,70 @@ function ic(name, extra = '') {
   return `<svg viewBox="0 0 24 24" class="${extra}" aria-hidden="true">${p}</svg>`;
 }
 
-/* ---------------- demo data ---------------- */
-const DAY = 864e5;
-const DEMO = {
-  router: {
-    brand: 'TP-Link', model: 'Archer C6', fw: '1.3.6 · Build 2024-03-11',
-    gateway: '192.168.1.1', wan: '41.32.118.74', isp: 'WE · Telecom Egypt',
-    uptime: '6 أيام و4 ساعات', ssid: 'WE_Seif_5G', ssid2: 'WE_Seif_2.4',
-    bands: ['2.4 GHz', '5 GHz'], mode: 'Router', dns: '62.240.32.3, 8.8.8.8',
-    support: 'full', auth: 'http-basic',
-  },
-  plan: { total: 100, used: 42.6, daysLeft: 5, cycleEnd: '31 ديسمبر', today: 3.1 },
-  cap: 10,
-  devices: [
-    { id: 'd1', name: 'iPhone 14 Pro', model: 'iPhone 14 Pro', vendor: 'Apple', icon: 'apple', type: 'موبايل', ip: '192.168.1.7', mac: 'A4:83:E7:2C:1B:90', online: true, band: '5 GHz', signal: 82, down: 1.4, up: 0.2, used: 3.2, limit: 5, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [0.4, 1.1, 0.6, 2.2, 1.4, 0.9, 3.1] },
-    { id: 'd2', name: 'Samsung Galaxy A53', model: 'SM-A536B', vendor: 'Samsung', icon: 'samsung', type: 'موبايل', ip: '192.168.1.8', mac: '3C:5A:B4:9D:22:07', online: true, band: '2.4 GHz', signal: 64, down: 0.6, up: 0.1, used: 6.8, limit: 10, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [1.2, 0.8, 1.6, 0.9, 2.4, 1.1, 0.8] },
-    { id: 'd3', name: 'Galaxy Tab A', model: 'SM-T295', vendor: 'Samsung', icon: 'tablet', type: 'تابلت', ip: '192.168.1.9', mac: 'B0:72:BF:31:44:E8', online: true, band: '5 GHz', signal: 58, down: 0.2, up: 0.05, used: 2.1, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [0.1, 0.3, 0.2, 0.5, 0.1, 0.4, 0.3] },
-    { id: 'd4', name: 'iPad 9', model: 'iPad 9th gen', vendor: 'Apple', icon: 'apple', type: 'تابلت', ip: '192.168.1.10', mac: '7C:6D:62:88:0F:3A', online: false, band: '5 GHz', signal: 0, down: 0, up: 0, used: 0.9, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'آخر ظهور ساعتين', usage: [0.2, 0, 0.1, 0.3, 0, 0.2, 0.1] },
-    { id: 'd5', name: 'لابتوب الشغل', model: 'HP Pavilion 15', vendor: 'HP', icon: 'laptop', type: 'لابتوب', ip: '192.168.1.11', mac: 'D8:9E:F3:11:6C:52', online: true, band: '5 GHz', signal: 90, down: 4.8, up: 0.9, used: 12.4, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [2.1, 3.4, 1.8, 4.2, 2.6, 3.1, 4.4] },
-    { id: 'd6', name: 'Lenovo IdeaPad', model: 'IdeaPad 3 15IIL', vendor: 'Lenovo', icon: 'laptop', type: 'لابتوب', ip: '192.168.1.12', mac: '54:EE:75:A0:19:2D', online: true, band: '2.4 GHz', signal: 47, down: 0.3, up: 0.1, used: 4.5, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [0.8, 1.2, 0.4, 0.9, 0.6, 0.5, 0.4] },
-    { id: 'd7', name: 'تليفزيون الصالة', model: 'Samsung AU7000', vendor: 'Samsung', icon: 'tv', type: 'تلفزيون', ip: '192.168.1.13', mac: '8C:79:F5:66:71:BE', online: true, band: '5 GHz', signal: 71, down: 8.2, up: 0.2, used: 21.3, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [3.2, 2.8, 4.1, 1.9, 3.6, 2.2, 5.1] },
-    { id: 'd8', name: 'PlayStation 5', model: 'CFI-1216A', vendor: 'Sony', icon: 'console', type: 'كونسول', ip: '192.168.1.14', mac: 'F8:46:1C:0A:BB:31', online: false, band: '5 GHz', signal: 0, down: 0, up: 0, used: 1.8, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'آخر ظهور أمس', usage: [0.6, 0, 0, 1.2, 0, 0, 0] },
-    { id: 'd9', name: 'طابعة HP', model: 'LaserJet M15w', vendor: 'HP', icon: 'printer', type: 'طابعة', ip: '192.168.1.15', mac: '9C:93:4E:2B:07:11', online: false, band: '2.4 GHz', signal: 0, down: 0, up: 0, used: 0.1, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'آخر ظهور 3 أيام', usage: [0, 0.1, 0, 0, 0, 0, 0] },
-    { id: 'd10', name: 'كاميرا الممر', model: 'Xiaomi C200', vendor: 'Xiaomi', icon: 'camera', type: 'كاميرا', ip: '192.168.1.16', mac: '64:52:99:1F:88:C4', online: true, band: '2.4 GHz', signal: 52, down: 0.1, up: 0.4, used: 1.1, limit: 0, blocked: false, allowed: true, fresh: false, seen: 'الآن', usage: [0.1, 0.2, 0.1, 0.2, 0.2, 0.1, 0.2] },
-    { id: 'd11', name: 'جهاز مش معروف', model: 'Unknown-3F', vendor: 'Espressif', icon: 'plug', type: 'غير معروف', ip: '192.168.1.17', mac: '24:0A:C4:3F:11:9B', online: true, band: '2.4 GHz', signal: 39, down: 0.05, up: 0.02, used: 0.2, limit: 0, blocked: false, allowed: false, fresh: true, seen: 'دخل 1:20 ص', usage: [0, 0, 0, 0, 0, 0, 0.2] },
-  ],
-};
-
-/* brand support table — the adapters the real layer will ship with */
+/* supported brand families — the adapters the real layer ships with */
 const BRANDS = [
-  { k: 'TP-Link', c: '#4fc3f7', lvl: 'كامل', note: 'Archer / Deco — واجهة /cgi-bin/luci' },
-  { k: 'D-Link', c: '#4ade80', lvl: 'كامل', note: 'DIR / DSL series — واجهة /cgi-bin' },
-  { k: 'Tenda', c: '#38bdf8', lvl: 'كامل', note: 'AC / F series — واجهة /goform' },
-  { k: 'MikroTik', c: '#f87171', lvl: 'كامل', note: 'RouterOS REST API' },
-  { k: 'OpenWrt', c: '#a3e635', lvl: 'كامل', note: 'luci JSON-RPC / ubus' },
-  { k: 'ZTE', c: '#60a5fa', lvl: 'جزئي', note: 'ZXHN — قطع وحدود، بدون إحصاء لكل جهاز' },
-  { k: 'Huawei', c: '#f472b6', lvl: 'جزئي', note: 'HG / EchoLife — قطع وتسمية' },
-  { k: 'WE', c: '#fbbf24', lvl: 'عرض فقط', note: 'بوكس تيليكوم مصر — قائمة الأجهزة بس' },
-  { k: 'Netgear', c: '#22d3ee', lvl: 'كامل', note: 'Nighthawk / Orbi' },
+  { k: 'TP-Link', c: '#4fc3f7', lvl: 'مكتشف', note: 'بيتعرف عليه ويدخلك صفحته' },
+  { k: 'D-Link', c: '#4ade80', lvl: 'مكتشف', note: 'بيتعرف عليه ويدخلك صفحته' },
+  { k: 'Tenda', c: '#38bdf8', lvl: 'تجريبي', note: 'محاولة دخول + قراءة الأجهزة' },
+  { k: 'MikroTik', c: '#f87171', lvl: 'جاهز', note: 'REST API: أجهزة + قطع نت' },
+  { k: 'OpenWrt', c: '#a3e635', lvl: 'جاهز', note: 'ubus: أجهزة + أسماء' },
+  { k: 'ZTE', c: '#60a5fa', lvl: 'مكتشف', note: 'بيتعرف عليه ويدخلك صفحته' },
+  { k: 'Huawei', c: '#f472b6', lvl: 'مكتشف', note: 'بيتعرف عليه ويدخلك صفحته' },
+  { k: 'WE', c: '#fbbf24', lvl: 'مكتشف', note: 'بوكس تيليكوم مصر — عرض بس' },
 ];
-const LVL_CLS = { 'كامل': 'ok', 'جزئي': 'warn', 'عرض فقط': 'grey' };
+const LVL_CLS = { 'جاهز': 'ok', 'تجريبي': 'warn', 'مكتشف': 'grey' };
 
 /* ============================================================
-   ui.js — state + view rendering
+   ui.js — real data only. Nothing on these screens is invented:
+   every number comes from the phone's own network or the router.
    ============================================================ */
 
 const S = {
   tab: 'home',
-  router: JSON.parse(JSON.stringify(DEMO.router)),
-  plan: JSON.parse(JSON.stringify(DEMO.plan)),
-  cap: DEMO.cap,
-  devices: DEMO.devices.map((d) => ({ ...d })),
+  scanning: false,
+  scan: null,              // {ok, self:{ip,prefix,gateway}, devices:[]}
+  error: '',
+  q: '',
   filter: 'all',
-  query: '',
-  demo: true,
-  connected: false,
-  guest: false,
-  pauseAll: false,
-  autoBlock: false,
-  alertsOn: true,
-  speedtest: null,
-  sleep: false,
-  busy: false,
+  router: { gateway: '', brand: '', model: '', caps: {}, loggedIn: false, user: '', note: '' },
+  cap: 0,
+  capKnown: false,
+  labels: {},              // mac -> custom name (saved on device)
+  limits: {},              // mac -> GB
+  blocked: {},             // mac -> true (session)
+  busy: '',
 };
 
-const dev = (id) => S.devices.find((d) => d.id === id);
-const online = () => S.devices.filter((d) => d.online && !d.blocked);
-const usedTotal = () => S.devices.reduce((a, d) => a + d.used, 0);
-const VENDOR_COLOR = { Apple: '#e5e7eb', Samsung: '#60a5fa', HP: '#38bdf8', Lenovo: '#f87171', Sony: '#a78bfa', Xiaomi: '#fb923c', Espressif: '#94a3b8' };
+const devices = () => (S.scan && S.scan.devices) ? S.scan.devices : [];
+const onlineCount = () => devices().filter((d) => d.online).length;
+const caps = () => S.router.caps || {};
+const can = (k) => !!caps()[k] && S.router.loggedIn;
 
+function devName(d) {
+  if (d.router) return 'الراوتر';
+  if (d.self) return 'تليفونك (الجهاز ده)';
+  return S.labels[d.mac] || d.host || (d.vendor ? d.vendor + ' device' : 'جهاز ' + d.ip.split('.').pop());
+}
+function devIconKey(d) {
+  if (d.router) return 'router';
+  const v = (d.vendor || '').toLowerCase();
+  if (v.includes('apple')) return 'apple';
+  if (v.includes('samsung')) return 'samsung';
+  if (v.includes('hp') || v.includes('lenovo') || v.includes('dell') || v.includes('intel') || v.includes('asus') || v.includes('acer')) return 'laptop';
+  if (v.includes('sony') || v.includes('microsoft')) return 'console';
+  if (v.includes('espressif') || v.includes('tuya') || v.includes('shenzhen')) return 'plug';
+  if (v.includes('xiaomi')) return 'phone';
+  return 'phone';
+}
 function devIcon(d, big) {
-  const c = VENDOR_COLOR[d.vendor] || '#cbd5e1';
-  return `<div class="${big ? 'big-ic' : 'row-ic'}" style="color:${c}">${ic(d.icon)}</div>`;
+  const c = d.router ? '#22d3ee' : d.self ? '#a78bfa' : '#cbd5e1';
+  return `<div class="${big ? 'big-ic' : 'row-ic'}" style="color:${c}">${ic(devIconKey(d))}</div>`;
 }
-function statusPill(d) {
-  if (d.blocked) return '<span class="badge bad">مقطوع</span>';
-  if (d.online) return '<span class="badge ok">متصل</span>';
-  return '<span class="badge grey">غير متصل</span>';
+function swBtn(on, act, mac, cls = '', disabled = false) {
+  return `<button class="sw ${on ? 'on' : ''} ${cls}" data-act="${act}" data-mac="${mac}" ${disabled ? 'disabled style="opacity:.35"' : ''} aria-pressed="${on}"></button>`;
 }
-function swBtn(on, act, id, cls = '') {
-  return `<button class="sw ${on ? 'on' : ''} ${cls}" data-act="${act}" data-id="${id}" aria-pressed="${on}"></button>`;
-}
+function macKey(d) { return d.mac || d.ip; }
 
-/* ---------------- tabbar ---------------- */
 const TABS = [
   { k: 'home', t: 'الرئيسية', i: 'home' },
   { k: 'devices', t: 'الأجهزة', i: 'devices' },
@@ -520,31 +501,43 @@ const TABS = [
   { k: 'more', t: 'المزيد', i: 'more' },
 ];
 function renderTabbar() {
-  $('#tabbar').innerHTML = TABS.map(
-    (t) => `<button class="tab ${S.tab === t.k ? 'active' : ''}" data-tab="${t.k}">${ic(t.i)}<span>${t.t}</span></button>`
-  ).join('');
-  $('#routerChip').innerHTML = `<span class="dot ${S.connected ? 'live' : 'warn'}"></span><span>${S.router.brand} ${S.router.model}</span>`;
+  $('#tabbar').innerHTML = TABS.map((t) => `<button class="tab ${S.tab === t.k ? 'active' : ''}" data-tab="${t.k}">${ic(t.i)}<span>${t.t}</span></button>`).join('');
+  const gw = S.router.gateway || (S.scan && S.scan.self ? S.scan.self.gateway : '');
+  const label = S.router.brand ? S.router.brand + (S.router.model ? ' ' + S.router.model : '') : (gw || 'بندور على الراوتر');
+  $('#routerChip').innerHTML = `<span class="dot ${S.router.loggedIn ? 'live' : gw ? 'warn' : 'off'}"></span><span>${label}</span>`;
 }
 
 /* ---------------- home ---------------- */
 function viewHome() {
-  const pct = clamp(S.plan.used / S.plan.total, 0, 1);
+  if (S.scanning) {
+    return `<div class="card"><div class="card-hd"><h3>بنفحص الشبكة…</h3></div>
+      <div class="skeleton" style="margin-bottom:8px"></div><div class="skeleton" style="width:70%;margin-bottom:8px"></div>
+      <div class="skeleton" style="width:45%"></div>
+      <div class="note">${ic('info')}<div>بنبعت طلب لكل عنوان على الشبكة ونقرا جدول الأجهزة من النظام. بياخد 5-10 ثواني.</div></div></div>`;
+  }
+  if (!S.scan) {
+    return `<div class="card" style="text-align:center;padding:26px 16px">
+        <div style="width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:rgba(34,211,238,.12);color:#22d3ee">${ic('wifi')}</div>
+        <div style="font-size:16px;font-weight:700">افحص شبكتك</div>
+        <div class="muted" style="margin:6px 0 16px">هنجيب الراوتر وكل جهاز متصل — من غير أي باسورد.</div>
+        <button class="btn" data-act="scan">${ic('search')} ابدأ الفحص</button>
+      </div>
+      ${S.error ? `<div class="note warn">${ic('alert')}<div>${S.error}</div></div>` : ''}`;
+  }
+  const self = S.scan.self || {};
+  const list = devices();
+  const top = list.filter((d) => !d.router).slice(0, 4);
+  const pct = S.capKnown && S.cap ? clamp(onlineCount() / S.cap, 0, 1) : (list.length ? onlineCount() / list.length : 0);
   const C = 2 * Math.PI * 54;
-  const onlineCount = online().length;
-  const top = S.devices.filter((d) => d.online && !d.blocked).sort((a, b) => b.down - a.down).slice(0, 3);
-  const maxDown = Math.max(0.1, ...top.map((d) => d.down));
-  const fresh = S.devices.find((d) => d.fresh);
 
   return `
-  <div class="banner">${ic('info')}<div><b>نسخة تجريبية.</b> الشاشات والأرقام دي بيانات وهمية للعرض. التحكم الحقيقي في الراوتر بيتفعّل لما نوصل بيانات الدخول.</div></div>
-
   <div class="hero">
     <div class="hero-top">
       <div>
-        <div class="hero-name"><span class="dot ${S.pauseAll ? 'warn' : 'live'}"></span>${S.pauseAll ? 'النت موقوف عن الكل' : 'الراوتر شغّال'}</div>
-        <div class="hero-sub">${S.router.brand} ${S.router.model} · <span class="num">${S.router.gateway}</span></div>
+        <div class="hero-name"><span class="dot live"></span>${S.router.loggedIn ? 'متصل بالراوتر' : 'الشبكة متصلة'}</div>
+        <div class="hero-sub">${S.router.brand ? S.router.brand + ' · ' : ''}<span class="num">${self.gateway || '—'}</span></div>
       </div>
-      <span class="badge ${S.pauseAll ? 'warn' : 'ok'}">${S.pauseAll ? 'وضع الإيقاف' : 'متصل'}</span>
+      <span class="badge ${S.router.loggedIn ? 'ok' : 'warn'}">${S.router.loggedIn ? 'دخول أدمن' : 'بدون أدمن'}</span>
     </div>
     <div class="hero-mid">
       <div class="ring">
@@ -553,181 +546,112 @@ function viewHome() {
           <circle class="track" cx="63" cy="63" r="54"/>
           <circle class="bar" cx="63" cy="63" r="54" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct)).toFixed(1)}"/>
         </svg>
-        <div class="ring-center"><div class="big num">${S.plan.used.toFixed(1)}</div><div class="sm">من ${S.plan.total} GB</div></div>
+        <div class="ring-center"><div class="big num">${onlineCount()}</div><div class="sm">${S.capKnown ? 'من ' + S.cap : 'جهاز'}</div></div>
       </div>
       <div class="hero-stats">
-        <div class="stat"><div class="k">${ic('download')} تحميل</div><div class="v num" id="dlLive">${top[0] ? top[0].down.toFixed(1) : '0'}<small>Mbps</small></div></div>
-        <div class="stat"><div class="k">${ic('upload')} رفع</div><div class="v num">${top[0] ? top[0].up.toFixed(1) : '0'}<small>Mbps</small></div></div>
-        <div class="stat"><div class="k">${ic('devices')} أجهزة</div><div class="v num" dir="ltr">${onlineCount}<small> / ${S.cap}</small></div></div>
-        <div class="stat"><div class="k">${ic('clock')} الباقة</div><div class="v num">${S.plan.daysLeft}<small>يوم</small></div></div>
+        <div class="stat"><div class="k">${ic('devices')} أجهزة</div><div class="v num" dir="ltr">${list.length}</div></div>
+        <div class="stat"><div class="k">${ic('wifi')} الشبكة</div><div class="v num" dir="ltr" style="font-size:12px">${self.ip || '—'}</div></div>
+        <div class="stat"><div class="k">${ic('router')} البوابة</div><div class="v num" dir="ltr" style="font-size:12px">${self.gateway || '—'}</div></div>
+        <div class="stat"><div class="k">${ic('shield')} تحكم</div><div class="v" style="font-size:12px">${S.router.loggedIn ? (caps().block ? 'متاح' : 'محدود') : 'لسه'}</div></div>
       </div>
     </div>
-    <div class="spark"><canvas id="sparkC"></canvas></div>
-    <div class="muted2" style="margin-top:6px">استهلاك النهارده <b class="num">${S.plan.today} GB</b> · الباقة بتتجدّد ${S.plan.cycleEnd} · باقي ${(S.plan.total - S.plan.used).toFixed(1)} GB</div>
+    <div class="muted2" style="margin-top:8px">الفحص من تليفونك على الشبكة المحلية · ${list.length} جهاز ظاهر · ${onlineCount()} متصل</div>
   </div>
 
   <div class="tiles">
-    <button class="tile" data-go="devices">
-      <div class="ic">${ic('devices')}</div><div class="t">الأجهزة المتصلة</div><div class="s">${onlineCount} من ${S.cap} · شوف مين موجود</div>
-    </button>
-    <button class="tile" data-act="pauseAll">
-      <div class="ic ${S.pauseAll ? 'a' : 'v'}">${ic('block')}</div><div class="t">${S.pauseAll ? 'رجّع النت للكل' : 'اقفل النت عن الكل'}</div><div class="s">${S.pauseAll ? 'النت مقطوع دلوقتي' : 'وقفة سريعة لكل الأجهزة'}</div>
-    </button>
-    <button class="tile" data-act="speedtest">
-      <div class="ic g">${ic('gauge')}</div><div class="t">اختبار السرعة</div><div class="s">${S.speedtest ? S.speedtest.down + ' Mbps دلوقتي' : 'قيس سرعتك الحقيقية'}</div>
-    </button>
-    <button class="tile" data-act="guest">
-      <div class="ic ${S.guest ? 'g' : 'a'}">${ic('wifi')}</div><div class="t">واي فاي الضيف</div><div class="s">${S.guest ? 'مفتوح · كلمة سر مؤقتة' : 'مقفول'}</div>
-    </button>
+    <button class="tile" data-act="scan"><div class="ic">${ic('search')}</div><div class="t">إعادة فحص</div><div class="s">${list.length} جهاز</div></button>
+    <button class="tile" data-go="devices"><div class="ic v">${ic('devices')}</div><div class="t">الأجهزة</div><div class="s">${onlineCount()} متصل دلوقتي</div></button>
+    <button class="tile" data-act="login"><div class="ic ${S.router.loggedIn ? 'g' : 'a'}">${ic('key')}</div><div class="t">${S.router.loggedIn ? 'خروج من الأدمن' : 'دخول الأدمن'}</div><div class="s">${S.router.loggedIn ? S.router.user : 'عشان تتحكم'}</div></button>
+    <button class="tile" data-act="pauseAll"><div class="ic v">${ic('block')}</div><div class="t">اقفل النت عن الكل</div><div class="s">${caps().block ? (S.router.loggedIn ? 'متاح' : 'بعد دخول الأدمن') : 'الراوتر مش بيدعم'}</div></button>
   </div>
 
   <div class="card">
-    <div class="card-hd"><h3>اللي بيسحب نت دلوقتي</h3><button class="link" data-go="devices">كل الأجهزة ${ic('chev')}</button></div>
+    <div class="card-hd"><h3>أجهزة على الشبكة</h3><button class="link" data-go="devices">الكل ${ic('chev')}</button></div>
     <div class="list">
-      ${top.map((d) => `
-        <div class="row" data-dev="${d.id}">
-          ${devIcon(d)}
-          <div class="row-main">
-            <div class="row-t">${d.name}</div>
-            <div class="row-s">${d.model} · ${d.band}</div>
-          </div>
-          <div class="row-end"><div style="width:64px"><div class="progress"><i style="width:${Math.round((d.down / maxDown) * 100)}%"></i></div></div>
-          <span class="val num">${d.down.toFixed(1)} Mbps</span></div>
-        </div>`).join('')}
+      ${top.map((d) => `<div class="row" data-dev="${macKey(d)}">
+        ${devIcon(d)}
+        <div class="row-main">
+          <div class="row-t">${devName(d)}</div>
+          <div class="row-s">${d.vendor || 'ماركة غير معروفة'}${d.host ? ' · ' + d.host : ''}</div>
+          <div class="row-s num" style="direction:ltr;justify-content:flex-start">${d.ip}${d.mac ? ' · ' + d.mac : ''}</div>
+        </div>
+        <div class="row-end"><span class="dot live"></span></div>
+      </div>`).join('') || '<div class="empty">مفيش أجهزة ظاهرة</div>'}
     </div>
   </div>
 
-  ${fresh ? `
-  <div class="card" style="border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.06)">
-    <div class="card-hd"><h3 style="display:flex;align-items:center;gap:7px;color:#ffe6b3">${ic('alert')} جهاز جديد دخل الشبكة</h3><span class="badge warn">جديد</span></div>
-    <div class="row" style="border:0;padding-top:0">
-      ${devIcon(fresh)}
-      <div class="row-main"><div class="row-t">${fresh.name}</div><div class="row-s">${fresh.vendor} · <span class="num" dir="ltr">${fresh.mac}</span></div><div class="row-s">${fresh.seen} · <span class="num" dir="ltr">${fresh.ip}</span></div></div>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <button class="btn ghost" data-act="allow" data-id="${fresh.id}">اسمح له</button>
-      <button class="btn danger" data-act="block" data-id="${fresh.id}">امنعه</button>
-    </div>
-  </div>` : ''}
-
-  <div class="card tight">
-    <div class="card-hd" style="margin:4px 4px 6px"><h3>حالة الشبكة</h3><span class="badge grey">${S.router.mode}</span></div>
-    <div class="kv"><span class="k">IP الراوتر</span><span class="v">${S.router.gateway}</span></div>
-    <div class="kv"><span class="k">IP الإنترنت (WAN)</span><span class="v">${S.router.wan}</span></div>
-    <div class="kv"><span class="k">مدة التشغيل</span><span class="v">${S.router.uptime}</span></div>
-    <div class="kv"><span class="k">الواي فاي</span><span class="v">${S.router.ssid}</span></div>
-    <div class="kv"><span class="k">الاستهلاك الكلي</span><span class="v">${usedTotal().toFixed(1)} GB</span></div>
-  </div>`;
+  <div class="note">${ic('info')}<div>الفحص بيعتمد على الشبكة نفسها: البوابة، جدول ARP، والاتصال بكل عنوان. مفيش أي بيانات بتطلع من تليفونك.</div></div>`;
 }
 
 /* ---------------- devices ---------------- */
 function deviceRow(d) {
-  return `
-  <div class="row" data-dev="${d.id}">
+  const key = macKey(d);
+  const on = !S.blocked[key];
+  return `<div class="row" data-dev="${key}">
     ${devIcon(d)}
     <div class="row-main">
-      <div class="row-t">${d.name} ${d.fresh ? '<span class="badge warn">جديد</span>' : ''}${d.blocked ? '<span class="badge bad">مقطوع</span>' : ''}</div>
-      <div class="row-s">${d.model} · ${d.vendor}</div>
-      <div class="row-s num" style="direction:ltr;justify-content:flex-start">${d.ip} · ${d.mac.slice(0, 8)}…</div>
+      <div class="row-t">${devName(d)} ${S.blocked[key] ? '<span class="badge bad">مقطوع</span>' : ''}</div>
+      <div class="row-s">${d.vendor || 'ماركة غير معروفة'}${d.host ? ' · ' + d.host : ''}</div>
+      <div class="row-s num" style="direction:ltr;justify-content:flex-start">${d.ip}${d.mac ? ' · ' + d.mac : ''}</div>
     </div>
-    <div class="row-end">
-      <div style="text-align:left">
-        <div class="val num" style="color:#cbd5e1">${fmtGB(d.used)}</div>
-        <div class="muted2">${d.online ? d.down.toFixed(1) + ' Mbps' : d.seen}</div>
-      </div>
-      ${swBtn(!d.blocked, 'block', d.id)}
-    </div>
+    <div class="row-end">${S.router.loggedIn ? swBtn(on, 'block', key, '', !caps().block) : '<span class="dot live"></span>'}</div>
   </div>`;
 }
 function viewDevices() {
-  const q = S.query.trim().toLowerCase();
-  let list = S.devices.filter((d) => (q ? (d.name + d.model + d.vendor + d.ip + d.mac).toLowerCase().includes(q) : true));
-  if (S.filter === 'online') list = list.filter((d) => d.online && !d.blocked);
-  if (S.filter === 'blocked') list = list.filter((d) => d.blocked);
-  if (S.filter === 'fresh') list = list.filter((d) => d.fresh);
-  if (S.filter === 'offline') list = list.filter((d) => !d.online);
-  const live = list.filter((d) => d.online && !d.blocked);
-  const rest = list.filter((d) => !(d.online && !d.blocked));
-  const chips = [['all', 'الكل', S.devices.length], ['online', 'متصل', S.devices.filter((d) => d.online && !d.blocked).length], ['offline', 'غير متصل', S.devices.filter((d) => !d.online).length], ['blocked', 'مقطوع', S.devices.filter((d) => d.blocked).length], ['fresh', 'جديد', S.devices.filter((d) => d.fresh).length]];
-
+  if (!S.scan) return `<div class="empty">${ic('wifi')}<div>اعمل فحص الأول</div><button class="btn" style="margin-top:14px" data-act="scan">ابدأ الفحص</button></div>`;
+  const q = S.q.trim().toLowerCase();
+  let list = devices().filter((d) => !q || (devName(d) + (d.ip || '') + (d.mac || '') + (d.vendor || '') + (d.host || '')).toLowerCase().includes(q));
+  if (S.filter === 'self') list = list.filter((d) => d.self);
+  if (S.filter === 'router') list = list.filter((d) => d.router);
+  if (S.filter === 'blocked') list = list.filter((d) => S.blocked[macKey(d)]);
   return `
-  <div class="searchbar">${ic('search')}<input id="devSearch" placeholder="دوّر باسم الجهاز أو الـ IP" value="${S.query}"></div>
-  <div class="chips">${chips.map(([k, t, n]) => `<button class="chip ${S.filter === k ? 'active' : ''}" data-filter="${k}">${t} ${n ? '· ' + n : ''}</button>`).join('')}</div>
-
-  <div class="card" style="display:flex;align-items:center;gap:12px;padding:13px 15px">
-    <div class="ic" style="width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:rgba(34,211,238,.12);color:#22d3ee">${ic('router')}</div>
-    <div style="flex:1">
-      <div style="font-size:13px;font-weight:600">${S.router.brand} ${S.router.model}</div>
-      <div class="muted2 num" dir="ltr">${S.router.gateway} · ${S.router.ssid}</div>
-    </div>
-    <span class="badge ok">الراوتر</span>
+  <div class="searchbar">${ic('search')}<input id="devSearch" placeholder="دوّر بالاسم أو الـ IP أو الـ MAC" value="${S.q}"></div>
+  <div class="chips">
+    ${[['all', 'الكل', devices().length], ['self', 'تليفونك', devices().filter((d) => d.self).length], ['router', 'الراوتر', devices().filter((d) => d.router).length], ['blocked', 'مقطوع', Object.keys(S.blocked).length]]
+      .map(([k, t, n]) => `<button class="chip ${S.filter === k ? 'active' : ''}" data-filter="${k}">${t}${n ? ' · ' + n : ''}</button>`).join('')}
   </div>
-
-  <div class="sec-title"><b>متصل الآن (${live.length})</b><span>فاضل ${S.cap - live.length} من ${S.cap}</span></div>
-  <div class="card tight"><div class="list">${live.length ? live.map(deviceRow).join('') : '<div class="empty">مفيش أجهزة متصلة</div>'}</div></div>
-
-  ${rest.length ? `<div class="sec-title"><b>مش متصل أو مقطوع (${rest.length})</b></div>
-  <div class="card tight"><div class="list">${rest.map(deviceRow).join('')}</div></div>` : ''}
-
-  <div class="note">${ic('info')}<div>اضغط على أي جهاز تفتح صفحته: اسم مخصص، حد الباقة بالجيجا، قطع النت، جدول إيقاف، وحد السرعة.</div></div>`;
+  <div class="card tight"><div class="list">${list.map(deviceRow).join('') || '<div class="empty">مفيش نتايج</div>'}</div></div>
+  <div class="note">${ic('info')}<div>${S.router.loggedIn ? (caps().block ? 'القطع بيتم من الراوتر نفسه.' : 'الراوتر ده مش بيدعم القطع من التطبيق — بنعرض الأجهزة بس.') : 'عرض الأجهزة شغّال من غير باسورد. القطع والحدود محتاجة دخول الأدمن.'}</div></div>`;
 }
 
 /* ---------------- control ---------------- */
 function viewControl() {
-  const limited = S.devices.filter((d) => d.limit > 0);
-  const blocked = S.devices.filter((d) => d.blocked);
-  const live = online().length;
-  const over = live >= S.cap;
-
+  const c = caps();
+  if (!S.router.loggedIn) {
+    return `<div class="card" style="text-align:center;padding:26px 16px">
+      <div style="width:56px;height:56px;border-radius:18px;margin:0 auto 12px;display:grid;place-items:center;background:rgba(251,191,36,.14);color:#fbbf24">${ic('key')}</div>
+      <div style="font-size:16px;font-weight:700">التحكم محتاج دخول الأدمن</div>
+      <div class="muted" style="margin:6px 0 16px">الباسورد بيتكتب هنا وبيفضل على تليفونك، وبيتبعت للراوتر بس.</div>
+      <button class="btn" data-act="login">${ic('key')} دخول الأدمن</button>
+    </div>`;
+  }
   return `
   <div class="card">
-    <div class="card-hd"><h3>أقصى عدد أجهزة على الشبكة</h3><span class="badge ltr ${over ? 'warn' : 'info'}">${live} / ${S.cap}</span></div>
-    <div class="stepper">
-      <button data-act="capMinus">−</button><div class="n num">${S.cap}</div><button data-act="capPlus">+</button>
-    </div>
-    <div class="muted" style="text-align:center;margin-top:10px">لما يوصل العدد للحد، أي جهاز جديد مش هيعرف يدخل الشبكة — حتى لو معاه الباسورد.</div>
-    <div class="note ${over ? 'warn' : ''}">${ic(over ? 'alert' : 'info')}<div>${over ? 'وصلت للحد الأقصى. زوّد الرقم أو امنع جهاز موجود.' : 'فيه ' + (S.cap - live) + ' مكان فاضي للأجهزة الجديدة.'}</div></div>
+    <div class="card-hd"><h3>الراوتر اللي متصل بيه</h3><span class="badge ok">${S.router.brand || 'متصل'}</span></div>
+    <div class="kv"><span class="k">الموديل</span><span class="v">${S.router.model || 'مش معروف'}</span></div>
+    <div class="kv"><span class="k">البوابة</span><span class="v">${S.router.gateway}</span></div>
+    <div class="kv"><span class="k">المستخدم</span><span class="v">${S.router.user || 'admin'}</span></div>
   </div>
 
   <div class="card">
-    <div class="card-hd"><h3>الأجهزة المسموح لها تدخل</h3><span class="badge grey">${S.devices.filter((d) => d.allowed).length} مسموح</span></div>
-    <div class="list">
-      ${S.devices.map((d) => `
-        <div class="row" data-dev="${d.id}">
-          ${devIcon(d)}
-          <div class="row-main"><div class="row-t">${d.name}</div><div class="row-s">${d.model} · <span class="num" dir="ltr">${d.mac}</span></div></div>
-          <div class="row-end">${swBtn(d.allowed, 'allow', d.id)}</div>
-        </div>`).join('')}
-    </div>
-    <div class="note">${ic('shield')}<div>الجهاز اللي مش مسموح بيتطرد من الشبكة أول ما يحاول يتصل، وده بيشتغل على أي راوتر بيدعم قائمة MAC المسموحة.</div></div>
+    <div class="card-hd"><h3>اللي الراوتر ده بيعمله</h3><span class="muted2">حقيقي / مش متاح</span></div>
+    ${[['block', 'قطع النت عن جهاز'], ['limit', 'حد باقة لكل جهاز'], ['cap', 'أقصى عدد أجهزة'], ['allow', 'قائمة المسموح لهم']].map(([k, t]) => `
+      <div class="opt"><div class="ol"><div class="ot">${t}</div><div class="os">${c[k] ? 'شغّال على الراوتر ده' : 'الراوتر ده مش بيدعمها'}</div></div>
+      <span class="badge ${c[k] ? 'ok' : 'grey'}">${c[k] ? 'متاح' : 'مش متاح'}</span></div>`).join('')}
   </div>
 
-  <div class="card">
-    <div class="card-hd"><h3>حدود الباقة لكل جهاز</h3><button class="link" data-go="devices">${ic('plus')} حد جديد</button></div>
-    ${limited.length ? limited.map((d) => {
-      const p = clamp(d.used / d.limit, 0, 1);
-      return `<div style="padding:9px 0">
-        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px">
-          <span style="font-weight:600">${d.name}</span><span class="muted num">${fmtGB(d.used)} / ${fmtGB(d.limit)}</span>
-        </div>
-        <div class="progress"><i class="${p > .85 ? 'warn' : ''}" style="width:${Math.round(p * 100)}%"></i></div>
-      </div>`;
-    }).join('') : '<div class="empty">مفيش حدود متحددة</div>'}
-    <div class="note">${ic('gauge')}<div>لما الجهاز يخلص حده، التطبيق بيمنعه من النت لوحده ويرجّعه أول الشهر الجديد.</div></div>
-  </div>
+  ${c.cap ? `<div class="card">
+    <div class="card-hd"><h3>أقصى عدد أجهزة</h3><span class="badge info">${S.capKnown ? S.cap : '—'}</span></div>
+    <div class="stepper"><button data-act="capMinus">−</button><div class="n num">${S.capKnown ? S.cap : '—'}</div><button data-act="capPlus">+</button></div>
+    <div class="note">${ic('info')}<div>بيتطبق على الراوتر نفسه.</div></div>
+  </div>` : ''}
 
   <div class="card">
-    <div class="card-hd"><h3>وقت النوم</h3><span class="badge ${S.sleep ? 'ok' : 'grey'}">${S.sleep ? 'مفعّل' : 'مقفول'}</span></div>
-    <div class="opt"><div class="ol"><div class="ot">من 11 بالليل لـ 7 الصبح</div><div class="os">النت بيتقفل أوتوماتيك للأجهزة المختارة</div></div>${swBtn(!!S.sleep, 'sleep', 'x')}</div>
-    <div class="opt"><div class="ol"><div class="ot">الأجهزة المشمولة</div><div class="os">iPhone 14 Pro · Galaxy Tab A · PlayStation 5</div></div><button class="link" data-act="sleepDevices">تعديل ${ic('chev')}</button></div>
-  </div>
-
-  <div class="card">
-    <div class="card-hd"><h3>مقطوع عن النت</h3><span class="badge ${blocked.length ? 'bad' : 'grey'}">${blocked.length}</span></div>
-    ${blocked.length ? `<div class="list">${blocked.map((d) => `
-      <div class="row" data-dev="${d.id}">${devIcon(d)}
-        <div class="row-main"><div class="row-t">${d.name}</div><div class="row-s">${d.model} · مقطوع</div></div>
-        <div class="row-end"><button class="btn ghost" style="width:auto;padding:8px 14px;font-size:12px" data-act="block" data-id="${d.id}">رجّع النت</button></div>
+    <div class="card-hd"><h3>المقطوع عن النت</h3><span class="badge ${Object.keys(S.blocked).length ? 'bad' : 'grey'}">${Object.keys(S.blocked).length}</span></div>
+    ${Object.keys(S.blocked).length ? `<div class="list">${devices().filter((d) => S.blocked[macKey(d)]).map((d) => `
+      <div class="row" data-dev="${macKey(d)}">${devIcon(d)}
+        <div class="row-main"><div class="row-t">${devName(d)}</div><div class="row-s num" dir="ltr">${d.ip}</div></div>
+        <div class="row-end"><button class="btn ghost" style="width:auto;padding:8px 14px;font-size:12px" data-act="block" data-mac="${macKey(d)}">رجّع النت</button></div>
       </div>`).join('')}</div>` : '<div class="empty">مفيش أجهزة مقطوعة</div>'}
   </div>`;
 }
@@ -736,59 +660,32 @@ function viewControl() {
 function viewMore() {
   return `
   <div class="card">
-    <div class="card-hd"><h3>الراوتر بتاعك</h3><span class="badge warn">تجريبي</span></div>
-    <div class="row" style="border:0;padding-top:0">
-      <div class="row-ic" style="color:#22d3ee">${ic('router')}</div>
-      <div class="row-main"><div class="row-t">${S.router.brand} ${S.router.model}</div><div class="row-s">اتعرّف عليه أوتوماتيك · <span class="num" dir="ltr">${S.router.gateway}</span></div></div>
-      <span class="badge ok">${S.router.support === 'full' ? 'دعم كامل' : 'دعم جزئي'}</span>
-    </div>
-    <div class="kv"><span class="k">الفيرموير</span><span class="v">${S.router.fw}</span></div>
-    <div class="kv"><span class="k">الشبكة</span><span class="v">${S.router.ssid}</span></div>
-    <div class="kv"><span class="k">DNS</span><span class="v">${S.router.dns}</span></div>
-    <button class="btn" style="margin-top:12px" data-act="connect">${ic('key')} تسجيل دخول الأدمن وربط الراوتر</button>
-    <div class="note warn">${ic('alert')}<div>الربط الحقيقي لسه مش متفعّل في النسخة دي. اللي بتشوفه كله محاكاة على بيانات وهمية — بنستنى موديل الراوتر وبيانات الدخول.</div></div>
+    <div class="card-hd"><h3>الراوتر</h3><span class="badge ${S.router.loggedIn ? 'ok' : 'grey'}">${S.router.loggedIn ? 'داخل' : 'لسه'}</span></div>
+    <div class="kv"><span class="k">البوابة</span><span class="v">${(S.scan && S.scan.self && S.scan.self.gateway) || '—'}</span></div>
+    <div class="kv"><span class="k">الماركة</span><span class="v">${S.router.brand || 'بنحددها من صفحة الأدمن'}</span></div>
+    <div class="kv"><span class="k">الموديل</span><span class="v">${S.router.model || '—'}</span></div>
+    <div class="kv"><span class="k">شبكتك</span><span class="v">${(S.scan && S.scan.self && S.scan.self.ip) || '—'}</span></div>
+    <button class="btn" style="margin-top:12px" data-act="login">${ic('key')} ${S.router.loggedIn ? 'تغيير الدخول' : 'دخول الأدمن'}</button>
   </div>
 
   <div class="card">
-    <div class="card-hd"><h3>راوترات مدعومة</h3><span class="muted">${BRANDS.length}</span></div>
+    <div class="card-hd"><h3>الراوترات</h3><span class="muted">${BRANDS.length}</span></div>
     <div class="brandlist">
       ${BRANDS.map((b) => `<div class="branditem"><span class="b" style="color:${b.c}">${b.k.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase()}</span><span style="flex:1">${b.k}</span><span class="badge ${LVL_CLS[b.lvl]}">${b.lvl}</span></div>`).join('')}
     </div>
-    <div class="note">${ic('info')}<div>الأجهزة اللي زي WE بوكس بتسمح بعرض الأجهزة بس، والتطبيق بيقولك كده بصراحة بدل ما يدّعي إنه بيتحكم.</div></div>
-  </div>
-
-  <div class="card">
-    <div class="card-hd"><h3>الواي فاي</h3><span class="badge info">${S.router.bands.join(' + ')}</span></div>
-    <div class="opt"><div class="ol"><div class="ot">اسم الشبكة (2.4)</div><div class="os num" dir="ltr">${S.router.ssid2}</div></div><button class="link" data-act="wifi">تغيير</button></div>
-    <div class="opt"><div class="ol"><div class="ot">اسم الشبكة (5)</div><div class="os num" dir="ltr">${S.router.ssid}</div></div><button class="link" data-act="wifi">تغيير</button></div>
-    <div class="opt"><div class="ol"><div class="ot">كلمة السر</div><div class="os">آخر تغيير من 4 شهور</div></div><button class="link" data-act="wifi">تغيير</button></div>
-    <div class="opt"><div class="ol"><div class="ot">واي فاي الضيف</div><div class="os">شبكة منفصلة للزوار بمدة محددة</div></div>${swBtn(S.guest, 'guest', 'x')}</div>
-    <div class="note">${ic('wifi')}<div>القناة 6 زحمة في منطقتك. الأفضل تنقل الراوتر لقناة 11 على 2.4 جيجا.</div></div>
+    <div class="note">${ic('info')}<div>"مكتشف" معناها التطبيق بيعرف ماركته ويدخلك صفحة الأدمن، لكن التحكم الآلي لسه مش متأكد منه على الموديل ده.</div></div>
   </div>
 
   <div class="tiles">
-    <button class="tile" data-act="speedtest"><div class="ic g">${ic('gauge')}</div><div class="t">اختبار السرعة</div><div class="s">${S.speedtest ? S.speedtest.down + ' / ' + S.speedtest.up + ' Mbps' : 'ابدأ الاختبار'}</div></button>
-    <button class="tile" data-act="ping"><div class="ic">${ic('globe')}</div><div class="t">اختبار الاتصال</div><div class="s">ping · DNS · بوابة</div></button>
-    <button class="tile" data-act="scan"><div class="ic v">${ic('search')}</div><div class="t">إعادة فحص الشبكة</div><div class="s">${S.devices.length} جهاز على الشبكة</div></button>
-    <button class="tile" data-act="reboot"><div class="ic a">${ic('reboot')}</div><div class="t">إعادة تشغيل الراوتر</div><div class="s">لو النت بيهنج</div></button>
+    <button class="tile" data-act="scan"><div class="ic">${ic('search')}</div><div class="t">إعادة فحص</div><div class="s">${devices().length} جهاز</div></button>
+    <button class="tile" data-act="openAdmin"><div class="ic v">${ic('globe')}</div><div class="t">صفحة الراوتر</div><div class="s">افتحها في المتصفح</div></button>
+    <button class="tile" data-act="speedtest"><div class="ic g">${ic('gauge')}</div><div class="t">اختبار السرعة</div><div class="s">تحميل من النت</div></button>
+    <button class="tile" data-act="about"><div class="ic a">${ic('info')}</div><div class="t">عن التطبيق</div><div class="s">v2.0</div></button>
   </div>
 
-  <div class="card">
-    <div class="card-hd"><h3>الأمان</h3><span class="badge ${S.autoBlock ? 'ok' : 'warn'}">${S.autoBlock ? 'محمي' : 'محتاج ضبط'}</span></div>
-    <div class="opt"><div class="ol"><div class="ot">منع الأجهزة المجهولة أوتوماتيك</div><div class="os">أي جهاز جديد يتقفل لحد ما تسمح له</div></div>${swBtn(S.autoBlock, 'autoBlock', 'x')}</div>
-    <div class="opt"><div class="ol"><div class="ot">تنبيه جهاز جديد</div><div class="os">إشعار أول ما يدخل جهاز مش معروف</div></div>${swBtn(S.alertsOn, 'alerts', 'x')}</div>
-    <div class="opt"><div class="ol"><div class="ot">باسورد الأدمن الافتراضي</div><div class="os">admin / admin لسه شغّال على الراوتر</div></div><span class="badge bad">خطر</span></div>
-    <div class="opt"><div class="ol"><div class="ot">WPS</div><div class="os">مفتوح — بيسمح بالدخول من غير باسورد</div></div><span class="badge warn">اقفله</span></div>
-  </div>
-
-  <div class="card">
-    <div class="card-hd"><h3>عن التطبيق</h3><span class="badge grey">v1.0 · demo</span></div>
-    <div class="muted" style="font-size:12.5px;line-height:1.6">شبكتي بيدوّر على الراوتر لوحده، بيعرض كل جهاز على الشبكة باسمه وموديله وIP، وبيتحكم في النت والباقة من غير ما تفتح صفحة الأدمن. كل حاجة بتشتغل على الشبكة المحلية بس — مفيش بيانات بتطلع بره.</div>
-    <div class="note">${ic('info')}<div>النسخة دي تجريبية بالكامل. الربط الحقيقي هيتفعّل على راوترك، ولو راوترك مش بيدعم التحكم، التطبيق هيقولك كده ويعرض الأجهزة بس.</div></div>
-  </div>`;
+  <div class="note">${ic('shield')}<div>الباسورد اللي بتكتبه بيفضل في التطبيق على تليفونك وبيتبعت للراوتر بس. مفيش أي حاجة بتطلع على الإنترنت.</div></div>`;
 }
 
-/* ---------------- router ---------------- */
 const VIEWS = { home: viewHome, devices: viewDevices, control: viewControl, more: viewMore };
 function render() {
   renderTabbar();
@@ -796,453 +693,426 @@ function render() {
   const host = $('#v-' + S.tab);
   host.innerHTML = VIEWS[S.tab]();
   host.classList.add('active');
-  if (S.tab === 'home') { drawSpark(); }
   if (S.tab === 'devices') {
     const inp = $('#devSearch');
-    if (inp) inp.addEventListener('input', (e) => { S.query = e.target.value; const p = e.target.selectionStart; render(); const n = $('#devSearch'); if (n) { n.focus(); n.setSelectionRange(p, p); } });
+    if (inp) inp.addEventListener('input', (e) => { S.q = e.target.value; const p = e.target.selectionStart; render(); const n = $('#devSearch'); if (n) { n.focus(); n.setSelectionRange(p, p); } });
   }
 }
 
-/* sparkline */
-function drawSpark() {
-  const c = $('#sparkC'); if (!c) return;
-  const dpr = window.devicePixelRatio || 1;
-  const w = c.clientWidth || 300, h = 34;
-  c.width = w * dpr; c.height = h * dpr;
-  const g = c.getContext('2d'); g.scale(dpr, dpr);
-  const pts = [];
-  for (let i = 0; i < 44; i++) pts.push(0.15 + Math.random() * 0.75 * (0.4 + 0.6 * Math.sin(i / 6)));
-  g.clearRect(0, 0, w, h);
-  const grd = g.createLinearGradient(0, 0, w, 0);
-  grd.addColorStop(0, 'rgba(34,211,238,.15)'); grd.addColorStop(1, 'rgba(139,92,246,.85)');
-  g.beginPath();
-  pts.forEach((v, i) => { const x = (i / (pts.length - 1)) * w, y = h - v * (h - 4) - 2; i ? g.lineTo(x, y) : g.moveTo(x, y); });
-  g.strokeStyle = grd; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
-  g.lineTo(w, h); g.lineTo(0, h); g.closePath();
-  const fill = g.createLinearGradient(0, 0, 0, h);
-  fill.addColorStop(0, 'rgba(34,211,238,.22)'); fill.addColorStop(1, 'rgba(34,211,238,0)');
-  g.fillStyle = fill; g.fill();
-}
-
 /* ============================================================
-   actions.js — router layer, sheets, interactions, boot
-   ------------------------------------------------------------
-   The UI never talks to a router directly. Everything goes through
-   `Router` (below). Today it is backed by DemoAdapter. The real
-   adapters plug in at the same four methods, one per brand family.
+   actions.js — real network layer.
+   Everything goes through the Android bridge (AndroidRouter).
+   No sample data: if a value is unknown the UI shows a dash.
    ============================================================ */
 
 const Native = {
   on: () => typeof window !== 'undefined' && !!window.AndroidRouter,
   call(fn, ...a) { try { return window.AndroidRouter[fn](...a); } catch (e) { return null; } },
   http(opts) {
+    if (!Native.on()) return { error: 'BRIDGE' };
+    try { return JSON.parse(window.AndroidRouter.http(JSON.stringify(opts))) || { error: 'EMPTY' }; }
+    catch (e) { return { error: 'PARSE' }; }
+  },
+  scan() {
     if (!Native.on()) return null;
-    try { return JSON.parse(window.AndroidRouter.http(JSON.stringify(opts))); } catch (e) { return null; }
+    try { return JSON.parse(window.AndroidRouter.scan()); } catch (e) { return null; }
   },
-  vibrate(ms = 12) { if (Native.on()) Native.call('vibrate', ms); },
+  info() { try { return JSON.parse(Native.call('info') || '{}'); } catch (e) { return {}; } },
+  vibrate(ms = 10) { if (Native.on()) Native.call('vibrate', ms); },
 };
 
-/* every brand adapter implements this shape; the app only calls these */
+/* ---------------- persistence (stays on the phone) ---------------- */
+function save() {
+  try {
+    localStorage.setItem('shabakty.labels', JSON.stringify(S.labels));
+    localStorage.setItem('shabakty.user', S.router.user || '');
+  } catch (e) { }
+}
+function load() {
+  try {
+    S.labels = JSON.parse(localStorage.getItem('shabakty.labels') || '{}');
+    S.router.user = localStorage.getItem('shabakty.user') || '';
+  } catch (e) { }
+}
+
+/* ---------------- brand adapters ---------------- */
+const MARKERS = [
+  [/tp-?link|archer|deco/i, 'TP-Link'],
+  [/d-?link|dir-\d|dsl-\d/i, 'D-Link'],
+  [/tenda/i, 'Tenda'],
+  [/mikrotik|routeros/i, 'MikroTik'],
+  [/openwrt|luci/i, 'OpenWrt'],
+  [/zte|zxhn/i, 'ZTE'],
+  [/huawei|echolife|hg\d{3,}/i, 'Huawei'],
+  [/technicolor|telecom egypt|te data|\bwe\b/i, 'WE'],
+];
+
 const ADAPTERS = {
-  demo: {
-    id: 'demo',
-    capabilities: { discover: true, block: true, dataLimit: true, deviceCap: true, allowlist: true, schedule: true, speedLimit: true, rename: true, wifi: true },
-    async detect() { await wait(320); return { ...S.router }; },
-    async login() { await wait(600); return { ok: true, brand: S.router.brand }; },
-    async listDevices() { await wait(400); return S.devices.map((d) => ({ ...d })); },
-    async setBlocked(mac, on) { await wait(160); return { ok: true }; },
-    async setLimit(mac, gb) { await wait(160); return { ok: true }; },
-    async setCap(n) { await wait(160); return { ok: true }; },
-    async setAllowed(mac, on) { await wait(160); return { ok: true }; },
-    async rename(mac, name) { await wait(120); return { ok: true }; },
-    async setSpeed(mac, mbps) { await wait(120); return { ok: true }; },
+  mikrotik: {
+    brand: 'MikroTik',
+    caps: { block: true, limit: false, cap: false, allow: false },
+    trial: { block: true },
+    async login(gw, u, p) {
+      const auth = 'Basic ' + btoa(u + ':' + p);
+      const r = Native.http({ url: `http://${gw}/rest/system/resource`, method: 'GET', headers: { Authorization: auth } });
+      if (r.status === 401 || r.status === 403) throw new Error('الباسورد أو المستخدم غلط');
+      if (!r.status) throw new Error('الراوتر مش رادّ (' + (r.error || 'timeout') + ')');
+      if (r.status >= 400) throw new Error('الراوتر رد ' + r.status);
+      this.auth = auth;
+      let model = '';
+      try { model = (JSON.parse(r.body).board || '') + ''; } catch (e) { }
+      return { model: model || 'RouterOS' };
+    },
+    async clients(gw) {
+      const r = Native.http({ url: `http://${gw}/rest/ip/dhcp-server/lease`, method: 'GET', headers: { Authorization: this.auth } });
+      if (!r.status || r.status >= 400) return [];
+      let rows = [];
+      try { rows = JSON.parse(r.body); } catch (e) { return []; }
+      return rows.filter((x) => x['mac-address']).map((x) => ({ mac: (x['mac-address'] || '').toUpperCase(), ip: x.address || '', host: x['host-name'] || x.comment || '' }));
+    },
+    async block(gw, dev, on) {
+      const body = JSON.stringify({ list: 'shabakty-blocked', address: dev.ip, comment: 'shabakty' });
+      const r = Native.http({ url: `http://${gw}/rest/ip/firewall/address-list`, method: on ? 'PUT' : 'DELETE', headers: { Authorization: this.auth, 'Content-Type': 'application/json' }, body });
+      if (!r.status || r.status >= 400) throw new Error('الراوتر رفض الأمر');
+      return true;
+    },
   },
-  /* placeholder for the real layer — wired per brand once we know his router.
-     tplink / dlink / tenda / mikrotik / openwrt  -> full control
-     zte / huawei                               -> partial (block + rename)
-     we (Telecom Egypt box)                     -> read-only device list      */
-};
-const Router = {
-  adapter: ADAPTERS.demo,
-  get caps() { return this.adapter.capabilities; },
-  async run(method, ...args) {
-    if (!this.adapter[method]) return { ok: false, reason: 'غير مدعوم على الراوتر ده' };
-    return this.adapter[method](...args);
+  openwrt: {
+    brand: 'OpenWrt',
+    caps: { block: false, limit: false, cap: false, allow: false },
+    async login(gw, u, p) {
+      const body = JSON.stringify({ id: 1, method: 'call', params: ['00000000000000000000000000000000', 'session', 'login', { username: u, password: p }] });
+      const r = Native.http({ url: `http://${gw}/ubus`, method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      if (!r.status) throw new Error('الراوتر مش رادّ');
+      let sid = '';
+      try { sid = JSON.parse(r.body).result[1].ubus_rpc_session || ''; } catch (e) { }
+      if (!sid) throw new Error('الدخول فشل — اتأكد من اسم المستخدم والباسورد');
+      this.sid = sid;
+      return { model: 'OpenWrt' };
+    },
+    async clients(gw) {
+      const body = JSON.stringify({ id: 2, method: 'call', params: [this.sid, 'luci-rpc', 'getDHCPLeases', {}] });
+      const r = Native.http({ url: `http://${gw}/ubus`, method: 'POST', headers: { 'Content-Type': 'application/json' }, body });
+      let rows = [];
+      try { rows = JSON.parse(r.body).result[1].dhcp_leases || []; } catch (e) { return []; }
+      return rows.map((x) => ({ mac: (x.macaddr || x.mac || '').toUpperCase(), ip: x.ipaddr || x.ip || '', host: x.hostname || '' }));
+    },
+    async block() { throw new Error('مش متاح على OpenWrt'); },
+  },
+  tenda: {
+    brand: 'Tenda',
+    caps: { block: false, limit: false, cap: false, allow: false },
+    async login(gw, u, p) {
+      const body = 'username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(btoa(p));
+      const r = Native.http({ url: `http://${gw}/goform/login`, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+      if (!r.status) throw new Error('الراوتر مش رادّ');
+      if (r.status >= 400) throw new Error('الراوتر رفض الدخول (' + r.status + ')');
+      return { model: 'Tenda' };
+    },
+    async clients(gw) {
+      const r = Native.http({ url: `http://${gw}/goform/getWifiClientList`, method: 'GET' });
+      let rows = [];
+      try { rows = JSON.parse(r.body).data || []; } catch (e) { return []; }
+      return rows.map((x) => ({ mac: (x.mac || '').toUpperCase(), ip: x.ip || '', host: x.name || x.hostname || '' }));
+    },
+    async block() { throw new Error('مش متاح على Tenda'); },
+  },
+  generic: {
+    brand: '',
+    caps: { block: false, limit: false, cap: false, allow: false },
+    async login(gw) { throw new Error('التحكم الآلي مش متاح للماركة دي — التطبيق بيعرض الأجهزة بس'); },
+    async clients() { return []; },
+    async block() { throw new Error('مش متاح'); },
   },
 };
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+function pickAdapter(brand) {
+  if (brand === 'MikroTik') return ADAPTERS.mikrotik;
+  if (brand === 'OpenWrt') return ADAPTERS.openwrt;
+  if (brand === 'Tenda') return ADAPTERS.tenda;
+  return ADAPTERS.generic;
+}
 
-/* ---------------- toast ---------------- */
+/* ---------------- toast + sheet ---------------- */
 let toastT;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200);
-  Native.vibrate(10);
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); Native.vibrate(8); }
+function openSheet(html) { $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); $('#backdrop').classList.add('on'); }
+function closeSheet() { $('#sheet').classList.remove('open'); $('#backdrop').classList.remove('on'); }
+
+/* ---------------- scan ---------------- */
+async function scan() {
+  S.scanning = true; S.error = ''; render();
+  await wait(60);
+  if (!Native.on()) {
+    S.scanning = false;
+    S.error = 'الفحص بيشتغل جوه التطبيق على تليفونك — المتصفح مش بيقدر يقرا الشبكة المحلية. نزّل الـ APK وافتحه.';
+    render(); return;
+  }
+  const res = Native.scan();
+  S.scanning = false;
+  if (!res) {
+    S.error = 'الفحص مش رجع نتيجة — جرّب تاني واتأكد إنك على الواي فاي.';
+    render(); return;
+  }
+  if (!res.ok) { S.error = res.error || 'الفحص فشل'; render(); return; }
+  S.scan = res;
+  const gw = res.self && res.self.gateway ? res.self.gateway : '';
+  if (gw) { S.router.gateway = gw; }
+  render();
+  if (gw) detectBrand(gw);
 }
 
-/* ---------------- sheet ---------------- */
-function openSheet(html) {
-  $('#sheetBody').innerHTML = html;
-  $('#sheet').classList.add('open');
-  $('#backdrop').classList.add('on');
+async function detectBrand(gw) {
+  const r = Native.http({ url: `http://${gw}/`, method: 'GET', timeout: 4000 });
+  let brand = '', model = '';
+  if (r && r.body) {
+    const head = (r.body || '').slice(0, 40000);
+    for (const [re, b] of MARKERS) { if (re.test(head)) { brand = b; break; } }
+    const m = head.match(/<title>([^<]{0,80})<\/title>/i);
+    if (m) model = m[1].trim();
+  }
+  if (!brand && r && r.headers && r.headers.Server) {
+    const s = String(r.headers.Server);
+    for (const [re, b] of MARKERS) { if (re.test(s)) { brand = b; break; } }
+  }
+  S.router.brand = brand;
+  S.router.model = S.router.model || model;
+  if (brand) S.router.note = '';
+  render();
 }
-function closeSheet() {
-  $('#sheet').classList.remove('open');
-  $('#backdrop').classList.remove('on');
+
+/* ---------------- login ---------------- */
+function openLogin() {
+  openSheet(`
+    <h3 style="margin:2px 0 4px;font-size:17px">دخول الأدمن</h3>
+    <div class="muted" style="margin-bottom:14px">الباسورد بيتبعت للراوتر بس، وبيتبقى على تليفونك. مش بنبعته لأي حد.</div>
+    <div class="card tight">
+      <div class="kv"><span class="k">البوابة</span><span class="v">${S.router.gateway || '—'}</span></div>
+      <div class="kv"><span class="k">الماركة</span><span class="v">${S.router.brand || 'هنحددها من صفحة الأدمن'}</span></div>
+    </div>
+    <div class="searchbar" style="margin-bottom:10px">${ic('user')}<input id="admUser" placeholder="اسم المستخدم" value="${S.router.user || 'admin'}"></div>
+    <div class="searchbar" style="margin-bottom:12px">${ic('key')}<input id="admPw" type="password" placeholder="باسورد الراوتر"></div>
+    <button class="btn" id="admGo">${ic('key')} اتصال</button>
+    <div id="admSteps" style="margin-top:12px"></div>
+    <div class="note">${ic('info')}<div>لو الراوتر مش بيدعم التحكم الآلي، هتقدر تفتح صفحته من هنا وتتحكم بنفسك — والتطبيق هيقولك كده بصراحة.</div></div>
+  `);
+  $('#admGo').addEventListener('click', doLogin);
+}
+async function doLogin() {
+  const u = ($('#admUser') || {}).value || 'admin';
+  const p = ($('#admPw') || {}).value || '';
+  const host = $('#admSteps');
+  if (!S.router.gateway) { toast('اعمل فحص الأول'); return; }
+  if (!p) { toast('اكتب باسورد الراوتر'); return; }
+  S.router.user = u; save();
+  host.innerHTML = '<div class="muted">بنحدد ماركة الراوتر…</div>';
+  if (!S.router.brand) await detectBrand(S.router.gateway);
+  const ad = pickAdapter(S.router.brand);
+  host.innerHTML = `<div class="muted">بندخل على ${S.router.brand || 'الراوتر'}…</div>`;
+  try {
+    const out = await ad.login(S.router.gateway, u, p);
+    S.router.model = out && out.model ? out.model : S.router.model;
+    S.router.caps = ad.caps || {};
+    S.router.loggedIn = true;
+    S.adapter = ad;
+    host.innerHTML = `<div class="note">${ic('check')}<div>دخلنا على ${S.router.brand || 'الراوتر'}${S.router.model ? ' — ' + S.router.model : ''}. التحكم المتاح: ${Object.keys(ad.caps || {}).filter((k) => ad.caps[k]).length ? Object.keys(ad.caps).filter((k) => ad.caps[k]).map(capName).join('، ') : 'مفيش — عرض الأجهزة بس'}.</div></div>`;
+    await pullClients();
+    toast('اتصلنا بالراوتر');
+    render();
+  } catch (e) {
+    host.innerHTML = `<div class="note warn">${ic('alert')}<div>${e.message}</div></div>`;
+    S.router.caps = {}; S.router.loggedIn = false; render();
+  }
+}
+function capName(k) { return ({ block: 'قطع النت', limit: 'حد الباقة', cap: 'عدد الأجهزة', allow: 'المسموح لهم' })[k] || k; }
+
+async function pullClients() {
+  if (!S.adapter || !S.router.loggedIn) return;
+  try {
+    const rows = await S.adapter.clients(S.router.gateway);
+    if (!rows || !rows.length) return;
+    const byMac = {};
+    rows.forEach((r) => { if (r.mac) byMac[r.mac] = r; });
+    devices().forEach((d) => {
+      const m = byMac[d.mac];
+      if (m) { d.host = d.host || m.host || ''; d.leaseIp = m.ip || ''; d.routerKnown = true; }
+    });
+    render();
+  } catch (e) { }
 }
 
 /* ---------------- device sheet ---------------- */
-function openDevice(id) {
-  const d = dev(id); if (!d) return;
-  const p = d.limit ? clamp(d.used / d.limit, 0, 1) : 0;
-  const bars = d.usage.map((v) => Math.max(6, Math.round((v / Math.max(...d.usage, 0.1)) * 58)));
+function openDevice(key) {
+  const d = devices().find((x) => macKey(x) === key);
+  if (!d) return;
+  const c = caps();
+  const blocked = !!S.blocked[key];
   openSheet(`
     <div class="dev-hero">
-      <div class="big-ic" style="color:${VENDOR_COLOR[d.vendor] || '#cbd5e1'}">${ic(d.icon)}</div>
-      <div class="nm" id="devName">${d.name}</div>
-      <div class="sub">${d.model} · ${d.vendor}</div>
-      <div style="display:flex;gap:6px;margin-top:2px">${statusPill(d)}<span class="badge grey">${d.type}</span>${d.fresh ? '<span class="badge warn">جهاز جديد</span>' : ''}</div>
+      <div class="big-ic" style="color:${d.router ? '#22d3ee' : d.self ? '#a78bfa' : '#cbd5e1'}">${ic(devIconKey(d))}</div>
+      <div class="nm">${devName(d)}</div>
+      <div class="sub">${d.vendor || 'ماركة غير معروفة'}${d.host ? ' · ' + d.host : ''}</div>
+      <div style="display:flex;gap:6px;margin-top:2px"><span class="badge ok">متصل</span>${d.router ? '<span class="badge info">الراوتر</span>' : ''}${d.self ? '<span class="badge info">تليفونك</span>' : ''}${blocked ? '<span class="badge bad">مقطوع</span>' : ''}</div>
     </div>
 
     <div class="card tight">
-      <div class="kv"><span class="k">IP</span><span class="v">${d.ip}</span></div>
-      <div class="kv"><span class="k">MAC</span><span class="v">${d.mac}</span></div>
-      <div class="kv"><span class="k">الشبكة</span><span class="v">${d.band} · ${d.signal ? d.signal + '% إشارة' : 'مش متصل'}</span></div>
-      <div class="kv"><span class="k">الاستهلاك</span><span class="v">${fmtGB(d.used)}</span></div>
-      <div class="kv"><span class="k">آخر ظهور</span><span class="v">${d.online ? 'دلوقتي' : d.seen}</span></div>
+      <div class="kv"><span class="k">IP</span><span class="v">${d.ip || '—'}</span></div>
+      <div class="kv"><span class="k">MAC</span><span class="v">${d.mac || 'مش ظاهر'}</span></div>
+      <div class="kv"><span class="k">الماركة</span><span class="v">${d.vendor || 'مش معروفة'}</span></div>
+      <div class="kv"><span class="k">الاسم من الراوتر</span><span class="v">${d.host || '—'}</span></div>
     </div>
 
     <div class="card">
-      <div class="opt" style="padding-top:4px">
-        <div class="ol"><div class="ot">قطع النت</div><div class="os">${d.blocked ? 'الجهاز مقطوع دلوقتي' : 'الجهاز واصل بالنت عادي'}</div></div>
-        ${swBtn(!d.blocked, 'block', d.id, 'big')}
-      </div>
-      <div class="opt">
-        <div class="ol"><div class="ot">مسموح يدخل الشبكة</div><div class="os">لو قفلته، مش هيعرف يتصل تاني</div></div>
-        ${swBtn(d.allowed, 'allow', d.id)}
-      </div>
+      <div class="opt"><div class="ol"><div class="ot">قطع النت</div><div class="os">${!S.router.loggedIn ? 'محتاج دخول الأدمن' : c.block ? (S.adapter && S.adapter.trial && S.adapter.trial.block ? 'بيتبعت للراوتر — محتاج تأكيد من جهازك' : 'بيتم من الراوتر') : 'الراوتر ده مش بيدعمها'}</div></div>
+        ${S.router.loggedIn && c.block ? swBtn(!blocked, 'block', key) : '<span class="badge grey">مش متاح</span>'}</div>
+      <div class="opt"><div class="ol"><div class="ot">حد الباقة</div><div class="os">${!S.router.loggedIn ? 'محتاج دخول الأدمن' : c.limit ? 'متاح' : 'الراوتر ده مش بيدعمها'}</div></div>
+        ${S.router.loggedIn && c.limit ? '<button class="link" data-act="setLimit" data-mac="' + key + '">تحديد</button>' : '<span class="badge grey">مش متاح</span>'}</div>
+      <div class="opt"><div class="ol"><div class="ot">اسم مخصص</div><div class="os">بيتحفظ على تليفونك</div></div><button class="link" data-act="rename" data-mac="${key}">تغيير</button></div>
     </div>
 
-    <div class="card">
-      <div class="card-hd"><h3>حد الباقة</h3><span class="badge ltr ${d.limit ? 'info' : 'grey'}">${d.limit ? fmtGB(d.used) + ' / ' + fmtGB(d.limit) : 'من غير حد'}</span></div>
-      ${d.limit ? `<div class="progress"><i class="${p > .85 ? 'warn' : ''}" style="width:${Math.round(p * 100)}%"></i></div>` : ''}
-      <input class="slider" type="range" min="0" max="50" step="0.5" value="${d.limit}" data-slider="limit" data-id="${d.id}">
-      <div class="presets">
-        ${[1, 2, 5, 10, 20, 0].map((v) => `<button class="preset ${d.limit === v ? 'active' : ''}" data-limit="${v}" data-id="${d.id}" dir="${v ? 'ltr' : 'rtl'}">${v ? v + ' GB' : 'من غير حد'}</button>`).join('')}
-      </div>
-      <div class="note">${ic('gauge')}<div>لما يخلص الحد، التطبيق بيقطع عنه النت أوتوماتيك ويرجّعه أول الشهر.</div></div>
-    </div>
-
-    <div class="card">
-      <div class="card-hd"><h3>إيقاف مؤقت</h3><span class="muted2">${d.pauseUntil ? 'متوقف لحد ' + d.pauseUntil : 'مش متوقف'}</span></div>
-      <div class="presets">
-        ${[['15 دقيقة', 15], ['ساعة', 60], ['لحد الصبح', 480]].map(([t, m]) => `<button class="preset" data-pause="${m}" data-id="${d.id}">${t}</button>`).join('')}
-        <button class="preset" data-pause="0" data-id="${d.id}">إلغاء الإيقاف</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-hd"><h3>حد السرعة</h3><span class="badge ltr grey" id="spdVal">${d.speed ? d.speed + ' Mbps' : 'من غير حد'}</span></div>
-      <input class="slider" type="range" min="0" max="50" step="1" value="${d.speed || 0}" data-slider="speed" data-id="${d.id}">
-      <div class="muted2">0 = من غير حد. مفيد لو جهاز بيسحب النت كله.</div>
-    </div>
-
-    <div class="card">
-      <div class="card-hd"><h3>استهلاك آخر 7 أيام</h3><span class="muted num">${fmtGB(d.usage.reduce((a, b) => a + b, 0))}</span></div>
-      <div class="bars">${bars.map((h) => `<i style="height:${h}px"></i>`).join('')}</div>
-    </div>
-
-    <div style="display:flex;gap:8px;margin-top:4px">
-      <button class="btn ghost" data-rename="${d.id}">${ic('key')} تغيير الاسم</button>
-      <button class="btn ghost" data-forget="${d.id}">${ic('trash')} نسيان الجهاز</button>
-    </div>
-    <div class="note">${ic('info')}<div>الأوامر دي بتتطبق على الراوتر نفسه. في النسخة التجريبية كلها محاكاة.</div></div>
-  `);
-}
-
-/* ---------------- other sheets ---------------- */
-function openSpeedtest() {
-  openSheet(`
-    <h3 style="margin:2px 0 2px;font-size:17px">اختبار السرعة</h3>
-    <div class="muted" style="margin-bottom:16px">بيختبر النت من الراوتر نفسه، مش من الموبايل</div>
-    <div class="card" style="text-align:center;padding:24px 16px">
-      <div class="ring" style="margin:0 auto 10px">
-        <svg viewBox="0 0 126 126"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
-          <circle class="track" cx="63" cy="63" r="54"/><circle id="stBar" class="bar" cx="63" cy="63" r="54" stroke="url(#g2)" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
-        <div class="ring-center"><div class="big num" id="stNum">0</div><div class="sm">Mbps</div></div>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:center">
-        <div class="stat" style="flex:1"><div class="k">${ic('download')} تحميل</div><div class="v num" id="stDown">—</div></div>
-        <div class="stat" style="flex:1"><div class="k">${ic('upload')} رفع</div><div class="v num" id="stUp">—</div></div>
-      </div>
-      <button class="btn" style="margin-top:14px" id="stGo">${ic('gauge')} ابدأ</button>
-    </div>
-    <div class="note">${ic('info')}<div>الاختبار ده محاكاة في النسخة التجريبية.</div></div>
-  `);
-  $('#stGo').addEventListener('click', runSpeedtest);
-}
-function runSpeedtest() {
-  const btn = $('#stGo'); if (btn) { btn.disabled = true; btn.textContent = 'بيختبر…'; }
-  const target = 42 + Math.random() * 18, up = 8 + Math.random() * 6;
-  let v = 0; const C = 339.3;
-  const tick = setInterval(() => {
-    v += Math.max(0.6, (target - v) * 0.12);
-    if (v > target) v = target;
-    const n = $('#stNum'), b = $('#stBar');
-    if (!n) { clearInterval(tick); return; }
-    n.textContent = v.toFixed(1);
-    b.setAttribute('stroke-dashoffset', (C * (1 - v / 80)).toFixed(1));
-    if (v >= target) {
-      clearInterval(tick);
-      S.speedtest = { down: v.toFixed(1), up: up.toFixed(1) };
-      $('#stDown').textContent = v.toFixed(1) + ' Mbps';
-      $('#stUp').textContent = up.toFixed(1) + ' Mbps';
-      const b2 = $('#stGo'); if (b2) { b2.disabled = false; b2.innerHTML = ic('reboot') + ' تاني'; }
-      toast('السرعة: ' + v.toFixed(1) + ' Mbps تحميل');
-    }
-  }, 90);
-}
-
-function openWifi() {
-  openSheet(`
-    <h3 style="margin:2px 0 12px;font-size:17px">إعدادات الواي فاي</h3>
-    <div class="card">
-      <div class="muted2" style="margin-bottom:6px">شبكة 2.4 جيجا</div>
-      <div class="searchbar" style="margin-bottom:10px">${ic('wifi')}<input id="ssid24" value="${S.router.ssid2}"></div>
-      <div class="muted2" style="margin-bottom:6px">شبكة 5 جيجا</div>
-      <div class="searchbar" style="margin-bottom:10px">${ic('wifi')}<input id="ssid5" value="${S.router.ssid}"></div>
-      <div class="muted2" style="margin-bottom:6px">كلمة السر</div>
-      <div class="searchbar" style="margin-bottom:0">${ic('key')}<input id="wpw" type="password" value="Seif@2024"><button data-act="showpw" style="color:#22d3ee">${ic('eye')}</button></div>
-    </div>
-    <div class="card tight">
-      <div class="opt"><div class="ol"><div class="ot">واي فاي الضيف</div><div class="os">شبكة منفصلة، كلمة سر مؤقتة</div></div>${swBtn(S.guest, 'guest', 'x')}</div>
-      <div class="opt"><div class="ol"><div class="ot">قناة 2.4</div><div class="os">مقترح: 11 بدل 6 (أقل زحمة)</div></div><span class="badge info">11</span></div>
-    </div>
-    <button class="btn" data-act="saveWifi">حفظ الإعدادات</button>
-    <div class="note">${ic('info')}<div>الحفظ الحقيقي بيتطبق على الراوتر لما الربط يتفعّل.</div></div>
-  `);
-}
-
-function openConnect() {
-  openSheet(`
-    <h3 style="margin:2px 0 4px;font-size:17px">ربط الراوتر</h3>
-    <div class="muted" style="margin-bottom:14px">التطبيق بيلاقي الراوتر لوحده، وبيسألك بس على باسورد الأدمن.</div>
-    <div class="card tight">
-      <div class="kv"><span class="k">البوابة</span><span class="v">${S.router.gateway}</span></div>
-      <div class="kv"><span class="k">الموديل</span><span class="v">${S.router.brand} ${S.router.model}</span></div>
-      <div class="kv"><span class="k">طريقة الدخول</span><span class="v">${S.router.auth}</span></div>
-    </div>
-    <div class="searchbar" style="margin-bottom:10px">${ic('user')}<input id="admUser" placeholder="اسم المستخدم" value="admin"></div>
-    <div class="searchbar" style="margin-bottom:12px">${ic('key')}<input id="admPw" type="password" placeholder="باسورد الأدمن"></div>
-    <button class="btn" id="admGo">${ic('key')} اتصال</button>
-    <div id="admSteps" style="margin-top:12px"></div>
-    <div class="note warn">${ic('alert')}<div>النسخة دي تجريبية: الاتصال الحقيقي لسه مش متفعّل. هنجرّبه على راوترك الحقيقي أول ما تبعت الموديل وبيانات الدخول.</div></div>
-  `);
-  $('#admGo').addEventListener('click', async () => {
-    const host = $('#admSteps');
-    const steps = ['تحديد بوابة الشبكة…', 'التعرف على الماركة والموديل…', 'فحص واجهة الأدمن…', 'تسجيل الدخول…'];
-    host.innerHTML = '';
-    for (let i = 0; i < steps.length; i++) {
-      const li = el('div', 'muted', steps[i]); li.style.margin = '4px 0'; host.appendChild(li);
-      await wait(520); li.innerHTML = '<span style="color:#34d399">✓</span> ' + steps[i];
-    }
-    host.innerHTML += '<div class="note warn" style="margin-top:10px">' + ic('alert') + '<div>دي محاكاة. الربط الحقيقي هيتضاف في التحديث الجاي — التطبيق جاهز ليه من غير ما يتغير أي شاشة.</div></div>';
-  });
-}
-
-function openAbout() {
-  openSheet(`
-    <h3 style="margin:2px 0 4px;font-size:17px">عن شبكتي</h3>
-    <div class="muted" style="margin-bottom:14px">v1.0 · نسخة تجريبية</div>
-    <div class="card">
-      <div class="muted" style="font-size:12.5px;line-height:1.7">تطبيق واحد يعرض كل جهاز على شبكتك بموديله وIP، وبيتحكم في النت والباقة لكل جهاز، من غير ما تفتح صفحة الراوتر.<br><br>
-      كل حاجة بتشتغل على الشبكة المحلية. مفيش حسابات، مفيش إعلانات، ومفيش بيانات بتطلع من البيت.</div>
-    </div>
-    <div class="card tight">
-      <div class="opt"><div class="ol"><div class="ot">فحص الأجهزة</div><div class="os">شغّال على أي شبكة</div></div><span class="badge ok">جاهز</span></div>
-      <div class="opt"><div class="ol"><div class="ot">التحكم في الراوتر</div><div class="os">بيتفعّل لما الربط يتوصل</div></div><span class="badge warn">قريب</span></div>
-      <div class="opt"><div class="ol"><div class="ot">البيانات</div><div class="os">كلها محلية على الجهاز</div></div><span class="badge ok">آمن</span></div>
-    </div>
+    <div class="note">${ic('info')}<div>المعلومات دي من فحص الشبكة نفسه. الأوامر اللي فوق بتتبعت للراوتر مباشرة.</div></div>
   `);
 }
 
 /* ---------------- actions ---------------- */
-async function doAction(act, id) {
-  const d = id ? dev(id) : null;
+async function doAction(act, mac) {
+  const d = mac ? devices().find((x) => macKey(x) === mac) : null;
   switch (act) {
-    case 'block':
-      if (!d) return;
-      d.blocked = !d.blocked; d.fresh = false;
-      if (d.blocked) { d.online = false; toast('اتقطع النت عن ' + d.name); }
-      else { d.online = true; toast('رجع النت لـ ' + d.name); }
-      await Router.run('setBlocked', d.mac, d.blocked);
-      render(); if ($('#sheet').classList.contains('open') && $('#devName')) openDevice(id);
+    case 'scan': await scan(); break;
+    case 'login':
+      if (S.router.loggedIn) { S.router.loggedIn = false; S.router.caps = {}; S.adapter = null; S.blocked = {}; toast('خرجنا من الأدمن'); render(); }
+      else openLogin();
       break;
-    case 'allow':
+    case 'block': {
       if (!d) return;
-      d.allowed = !d.allowed; if (!d.allowed) { d.blocked = true; d.online = false; }
-      toast(d.allowed ? 'الجهاز مسموح دلوقتي' : 'الجهاز اتمنع من الشبكة');
-      await Router.run('setAllowed', d.mac, d.allowed);
-      render(); if ($('#sheet').classList.contains('open') && $('#devName')) openDevice(id);
+      if (!S.router.loggedIn || !caps().block) { toast('التحكم مش متاح على الراوتر ده'); return; }
+      const on = !S.blocked[mac];
+      try {
+        await S.adapter.block(S.router.gateway, { ip: d.ip, mac: d.mac }, on);
+        S.blocked[mac] = on;
+        toast(on ? 'اتبعت أمر القطع لـ ' + devName(d) : 'رجّعنا النت لـ ' + devName(d));
+        render(); openDevice(mac);
+      } catch (e) { toast(e.message || 'الراوتر رفض الأمر'); }
       break;
-    case 'pauseAll':
-      S.pauseAll = !S.pauseAll;
-      S.devices.forEach((x) => { if (x.id !== 'd10') x.blocked = S.pauseAll; });
-      toast(S.pauseAll ? 'النت اتقفل عن كل الأجهزة' : 'النت رجع للكل');
-      render(); break;
-    case 'guest':
-      S.guest = !S.guest;
-      toast(S.guest ? 'واي فاي الضيف اتفتح · الباسورد مؤقت' : 'واي فاي الضيف اتقفل');
-      render(); if ($('#sheet').classList.contains('open')) openWifi(); break;
+    }
+    case 'rename': {
+      if (!d) return;
+      const nm = prompt('اسم الجهاز', devName(d));
+      if (nm && nm.trim()) { S.labels[mac] = nm.trim(); save(); toast('الاسم اتحفظ'); render(); openDevice(mac); }
+      break;
+    }
+    case 'setLimit': toast('حد الباقة محتاج دعم من الراوتر — لسه مش متاح على الموديل ده'); break;
+    case 'pauseAll': toast(caps().block ? 'اختار جهاز واقطع النت عنه' : 'الراوتر ده مش بيدعم القطع من التطبيق'); break;
+    case 'openAdmin': {
+      const gw = S.router.gateway || (S.scan && S.scan.self && S.scan.self.gateway);
+      if (!gw) { toast('اعمل فحص الأول'); break; }
+      if (Native.on()) Native.call('openUrl', 'http://' + gw + '/'); else window.open('http://' + gw + '/', '_blank');
+      break;
+    }
     case 'speedtest': openSpeedtest(); break;
-    case 'wifi': openWifi(); break;
-    case 'connect': openConnect(); break;
     case 'about': openAbout(); break;
-    case 'capPlus': S.cap = clamp(S.cap + 1, 1, 60); await Router.run('setCap', S.cap); toast('أقصى عدد أجهزة: ' + S.cap); render(); break;
-    case 'capMinus': S.cap = clamp(S.cap - 1, 1, 60); await Router.run('setCap', S.cap); toast('أقصى عدد أجهزة: ' + S.cap); render(); break;
-    case 'sleep':
-      S.sleep = !S.sleep; toast(S.sleep ? 'وقت النوم اتفعّل (11م - 7ص)' : 'وقت النوم اتقفل'); render(); break;
-    case 'sleepDevices': toast('هتختار الأجهزة من صفحة كل جهاز'); break;
-    case 'autoBlock': S.autoBlock = !S.autoBlock; toast(S.autoBlock ? 'منع المجهول اتفعّل' : 'منع المجهول اتقفل'); render(); break;
-    case 'alerts': S.alertsOn = !S.alertsOn; toast(S.alertsOn ? 'التنبيهات اتفعّلت' : 'التنبيهات اتقفلت'); render(); break;
-    case 'scan': await rescan(); break;
-    case 'ping': toast('ping 8.8.8.8 · 24ms · البوابة 3ms · DNS شغّال'); break;
-    case 'reboot': toast('طلب إعادة تشغيل الراوتر (محاكاة)'); break;
-    case 'showpw': { const i = $('#wpw'); if (i) i.type = i.type === 'password' ? 'text' : 'password'; break; }
-    case 'saveWifi': toast('اتحفظ (محاكاة) — هيتطبق على الراوتر لما الربط يتوصل'); break;
+    case 'capPlus': case 'capMinus': toast('عدد الأجهزة مش متاح على الراوتر ده'); break;
     default: break;
   }
 }
 
-async function rescan() {
-  toast('بندور على الأجهزة…');
-  await wait(900);
-  const n = S.devices.length;
-  toast('خلصنا · ' + n + ' جهاز على الشبكة');
-  render();
+function openSpeedtest() {
+  openSheet(`
+    <h3 style="margin:2px 0 4px;font-size:17px">اختبار السرعة</h3>
+    <div class="muted" style="margin-bottom:14px">بينزّل ملف 5 ميجا من سيرفر عام ويقيس السرعة الحقيقية.</div>
+    <div class="card" style="text-align:center;padding:22px 16px">
+      <div class="ring" style="margin:0 auto 10px">
+        <svg viewBox="0 0 126 126"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+        <circle class="track" cx="63" cy="63" r="54"/><circle id="stBar" class="bar" cx="63" cy="63" r="54" stroke="url(#g2)" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
+        <div class="ring-center"><div class="big num" id="stNum">—</div><div class="sm">Mbps</div></div>
+      </div>
+      <button class="btn" id="stGo">${ic('gauge')} ابدأ</button>
+    </div>
+    <div class="note">${ic('info')}<div>الاختبار بيستخدم النت بتاعك فعليًا وبيستهلك حوالي 5 ميجا من الباقة.</div></div>
+  `);
+  $('#stGo').addEventListener('click', runSpeedtest);
+}
+async function runSpeedtest() {
+  const btn = $('#stGo'); btn.disabled = true; btn.textContent = 'بيختبر…';
+  const url = 'https://speed.cloudflare.com/__down?bytes=5000000';
+  const t0 = Date.now();
+  const r = Native.http({ url, method: 'GET', timeout: 20000 });
+  const ms = Date.now() - t0;
+  const n = $('#stNum');
+  if (!r || !r.status || r.status >= 400 || !r.body) {
+    if (n) n.textContent = '—';
+    btn.disabled = false; btn.innerHTML = ic('reboot') + ' جرّب تاني';
+    toast('الاختبار مش كمل — اتأكد من النت');
+    return;
+  }
+  const bits = r.body.length * 8;
+  const mbps = (bits / (ms / 1000)) / 1e6;
+  if (n) n.textContent = mbps.toFixed(1);
+  const C = 339.3;
+  const b = $('#stBar'); if (b) b.setAttribute('stroke-dashoffset', (C * (1 - clamp(mbps / 100, 0, 1))).toFixed(1));
+  btn.disabled = false; btn.innerHTML = ic('reboot') + ' تاني';
+  toast('السرعة: ' + mbps.toFixed(1) + ' Mbps');
+}
+function openAbout() {
+  openSheet(`
+    <h3 style="margin:2px 0 4px;font-size:17px">عن شبكتي</h3>
+    <div class="muted" style="margin-bottom:12px">v2.0 — نسخة حقيقية</div>
+    <div class="card"><div class="muted" style="font-size:12.5px;line-height:1.7">
+      فحص الشبكة بيعتمد على تليفونك: البوابة، جدول ARP، واختبار الاتصال بكل عنوان. الأسماء والمصنّعين من جدول IEEE.
+      الدخول والتحكم بيتنفذوا على الراوتر نفسه من خلال واجهته.<br><br>
+      الباسورد بيتخزن على تليفونك، ومش بيتبعت لأي سيرفر بره الشبكة.</div></div>
+    <div class="card tight">
+      <div class="opt"><div class="ol"><div class="ot">فحص الأجهزة</div><div class="os">حقيقي — أي شبكة</div></div><span class="badge ok">شغّال</span></div>
+      <div class="opt"><div class="ol"><div class="ot">دخول الأدمن</div><div class="os">حقيقي — بيسأل راوترك</div></div><span class="badge ok">شغّال</span></div>
+      <div class="opt"><div class="ol"><div class="ot">التحكم</div><div class="os">حسب الماركة — التطبيق بيقولك</div></div><span class="badge warn">متفاوت</span></div>
+    </div>
+  `);
 }
 
-/* ---------------- boot ---------------- */
+/* ---------------- boot + events ---------------- */
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function boot() {
-  if (location.search.indexOf('noboot') >= 0) {
-    const q = new URLSearchParams(location.search);
+  load();
+  const q = new URLSearchParams(location.search);
+  if (q.has('noboot')) {
+    $('#boot').remove(); document.body.classList.add('noanim');
     if (q.get('tab')) S.tab = q.get('tab');
-    if (q.get('filter')) S.filter = q.get('filter');
-    $('#boot').remove(); document.body.classList.add('noanim'); $('#app').classList.remove('hidden'); render();
-    if (q.get('dev')) openDevice(q.get('dev'));
+    $('#app').classList.remove('hidden'); render();
+    if (!q.has('selftest')) scan();
     if (q.has('selftest')) {
-      (async () => {
-        const log = [];
-        try {
-          await doAction('block', 'd1'); log.push('block=' + dev('d1').blocked);
-          await doAction('block', 'd1'); log.push('unblock=' + !dev('d1').blocked);
-          await doAction('capPlus'); log.push('cap=' + S.cap);
-          await doAction('allow', 'd2'); log.push('allowD2=' + dev('d2').allowed);
-          await doAction('pauseAll'); log.push('pauseAll=' + S.pauseAll);
-          await doAction('pauseAll'); log.push('resumeAll=' + !S.pauseAll);
-          openDevice('d1'); log.push('sheet=' + $('#sheet').classList.contains('open'));
-          closeSheet(); log.push('closed=' + !$('#sheet').classList.contains('open'));
-          await doAction('guest'); log.push('guest=' + S.guest);
-          await doAction('autoBlock'); log.push('autoBlock=' + S.autoBlock);
-          S.tab = 'control'; render(); log.push('control=' + ($('#v-control').innerHTML.length > 500));
-          S.tab = 'more'; render(); log.push('more=' + ($('#v-more').innerHTML.length > 500));
-        } catch (e) { log.push('ERR ' + e.message); }
-        document.title = 'SELFTEST ' + log.join(' ');
-      })();
+      const log = [];
+      try {
+        await scan(); log.push('scan=' + (S.scan ? S.scan.ok : 'null'));
+        log.push('devs=' + devices().length);
+        log.push('home=' + ($('#v-home').innerHTML.length > 400));
+        S.tab = 'devices'; render(); log.push('devices=' + ($('#v-devices').innerHTML.length > 200));
+        S.tab = 'control'; render(); log.push('control=' + ($('#v-control').innerHTML.length > 200));
+        S.tab = 'more'; render(); log.push('more=' + ($('#v-more').innerHTML.length > 200));
+      } catch (e) { log.push('ERR ' + e.message); }
+      document.title = 'SELFTEST ' + log.join(' ');
     }
     return;
   }
-  const steps = ['بندور على البوابة…', 'بنتعرّف على الراوتر…', 'بنفحص الأجهزة المتصلة…', 'بنجهّز الشاشات…'];
+  const steps = ['بندور على البوابة…', 'بنقرا جدول الأجهزة…', 'بنفحص كل عنوان…', 'بنجهّز الشاشة…'];
   const host = $('#scanSteps');
   host.innerHTML = steps.map((s) => `<li><b></b><span>${s}</span></li>`).join('');
   const lis = $$('#scanSteps li');
-  for (let i = 0; i < lis.length; i++) {
-    lis[i].classList.add('on', 'run');
-    await wait(420);
-    lis[i].classList.remove('run'); lis[i].classList.add('ok');
-    $('#scanBar').style.width = ((i + 1) / lis.length) * 100 + '%';
-  }
-  await wait(260);
+  for (let i = 0; i < lis.length; i++) { lis[i].classList.add('on', 'run'); await wait(300); lis[i].classList.remove('run'); lis[i].classList.add('ok'); $('#scanBar').style.width = ((i + 1) / lis.length) * 100 + '%'; }
   $('#boot').classList.add('done');
   $('#app').classList.remove('hidden');
   render();
+  scan();
 }
 
-/* ---------------- events ---------------- */
 document.addEventListener('click', (e) => {
-  const tab = e.target.closest('[data-tab]');
-  if (tab) { S.tab = tab.dataset.tab; render(); $('#views').scrollTop = 0; return; }
-
-  const go = e.target.closest('[data-go]');
-  if (go) { S.tab = go.dataset.go; render(); $('#views').scrollTop = 0; return; }
-
-  const filt = e.target.closest('[data-filter]');
-  if (filt) { S.filter = filt.dataset.filter; render(); return; }
-
-  const lim = e.target.closest('[data-limit]');
-  if (lim) {
-    const d = dev(lim.dataset.id); d.limit = parseFloat(lim.dataset.limit);
-    Router.run('setLimit', d.mac, d.limit);
-    toast(d.limit ? 'حد الباقة: ' + d.limit + ' GB لـ ' + d.name : 'شيلنا حد الباقة عن ' + d.name);
-    openDevice(d.id); render(); return;
-  }
-  const pause = e.target.closest('[data-pause]');
-  if (pause) {
-    const d = dev(pause.dataset.id); const m = parseInt(pause.dataset.pause, 10);
-    if (m === 0) { d.pauseUntil = null; d.blocked = false; d.online = true; toast('اتلغى الإيقاف عن ' + d.name); }
-    else { const t = new Date(Date.now() + m * 60000); d.blocked = true; d.online = false; d.pauseUntil = t.getHours().toString().padStart(2, '0') + ':' + t.getMinutes().toString().padStart(2, '0'); toast('اتوقف ' + d.name + ' مؤقتًا'); }
-    openDevice(d.id); render(); return;
-  }
-  const ren = e.target.closest('[data-rename]');
-  if (ren) {
-    const d = dev(ren.dataset.rename);
-    const nm = prompt('اسم الجهاز', d.name);
-    if (nm && nm.trim()) { d.name = nm.trim(); Router.run('rename', d.mac, d.name); openDevice(d.id); render(); toast('الاسم اتغير'); }
-    return;
-  }
-  const fg = e.target.closest('[data-forget]');
-  if (fg) { const d = dev(fg.dataset.forget); S.devices = S.devices.filter((x) => x.id !== d.id); closeSheet(); render(); toast('اتنسى ' + d.name); return; }
-
-  const act = e.target.closest('[data-act]');
-  if (act) { doAction(act.dataset.act, act.dataset.id); return; }
-
-  const row = e.target.closest('[data-dev]');
-  if (row) { openDevice(row.dataset.dev); return; }
-
+  const tab = e.target.closest('[data-tab]'); if (tab) { S.tab = tab.dataset.tab; render(); $('#views').scrollTop = 0; return; }
+  const go = e.target.closest('[data-go]'); if (go) { S.tab = go.dataset.go; render(); $('#views').scrollTop = 0; return; }
+  const filt = e.target.closest('[data-filter]'); if (filt) { S.filter = filt.dataset.filter; render(); return; }
+  const act = e.target.closest('[data-act]'); if (act) { doAction(act.dataset.act, act.dataset.mac); return; }
+  const row = e.target.closest('[data-dev]'); if (row) { openDevice(row.dataset.dev); return; }
   if (e.target.closest('#btnAbout')) openAbout();
-  if (e.target.closest('#backdrop') || e.target.closest('#sheetClose')) closeSheet();
+  if (e.target.closest('#backdrop')) closeSheet();
 });
-
-document.addEventListener('input', (e) => {
-  const sl = e.target.closest('[data-slider]');
-  if (!sl) return;
-  const d = dev(sl.dataset.id); const v = parseFloat(sl.value);
-  if (sl.dataset.slider === 'limit') { d.limit = v; }
-  if (sl.dataset.slider === 'speed') { d.speed = v; const b = $('#spdVal'); if (b) b.textContent = v ? v + ' Mbps' : 'من غير حد'; }
-});
-
-document.addEventListener('change', (e) => {
-  const sl = e.target.closest('[data-slider]');
-  if (!sl) return;
-  const d = dev(sl.dataset.id); const v = parseFloat(sl.value);
-  if (sl.dataset.slider === 'limit') { Router.run('setLimit', d.mac, v); toast(v ? 'حد الباقة: ' + v + ' GB' : 'شيلنا الحد'); render(); if ($('#sheet').classList.contains('open')) openDevice(d.id); }
-  if (sl.dataset.slider === 'speed') { Router.run('setSpeed', d.mac, v); toast(v ? 'حد السرعة: ' + v + ' Mbps' : 'شيلنا حد السرعة'); }
-});
-
-/* live numbers so the demo feels alive */
-setInterval(() => {
-  if (S.pauseAll) return;
-  S.devices.forEach((d) => {
-    if (!d.online || d.blocked) { d.down = 0; d.up = 0; return; }
-    d.down = Math.max(0, d.down + (Math.random() - 0.5) * 0.6);
-    d.up = Math.max(0, d.up + (Math.random() - 0.5) * 0.15);
-  });
-  if (S.tab === 'home' && !$('#sheet').classList.contains('open')) {
-    const dl = $('#dlLive'); const top = S.devices.filter((d) => d.online && !d.blocked).sort((a, b) => b.down - a.down)[0];
-    if (dl && top) dl.innerHTML = top.down.toFixed(1) + '<small>Mbps</small>';
-  }
-}, 3000);
-
 window.addEventListener('load', boot);
 
 </script>
